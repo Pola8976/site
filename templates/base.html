@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} | Amit Divekar</title>
+    <!-- Link to your global CSS once you create it in the /static folder -->
+    <!-- <link rel="stylesheet" href="/static/global.css"> -->
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 800px; margin: 0 auto; padding: 2rem; line-height: 1.6; }
+        nav { border-bottom: 1px solid #ccc; padding-bottom: 1rem; margin-bottom: 2rem; }
+        nav a { margin-right: 1rem; text-decoration: none; color: #0066cc; }
+        .post-header { margin-bottom: 2rem; }
+        .metadata { font-size: 0.9em; color: #666; margin-bottom: 0.5rem; }
+        .tag { background: #eee; padding: 0.2rem 0.5rem; border-radius: 4px; text-decoration: none; font-size: 0.85em; margin-right: 0.5rem;}
+        
+        /* The CSS Namespace Sandbox */
+        #post-canvas { padding: 1rem; border-radius: 8px; background: #fafafa; }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/articles/">Articles</a>
+        <a href="/tils/">TILs</a>
+    </nav>
+    <main>
+        <!-- The Python script injects the post content here -->
+        {{ content }}
+    </main>
+</body>
+</html>
