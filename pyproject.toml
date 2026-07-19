@@ -1,12 +1,13 @@
 [project]
 name = "personal-site-generator"
-version = "1.0.0"
+version = "1.1.0"
 description = "Generates servable web files from source"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
     "jinja2>=3.1.6",
     "markdown>=3.10.2",
+    "pyyaml>=6.0.3",
 ]
 
 [tool.uv]

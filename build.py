@@ -3,6 +3,7 @@ import re
 import json
 import shutil
 import markdown
+import yaml
 from html.parser import HTMLParser
 from jinja2 import Environment, FileSystemLoader
 
@@ -37,7 +38,8 @@ class PostMetaParser(HTMLParser):
                 self.meta[name] = content
 
 
-def extract_body_and_meta(raw_content, is_markdown):
+def extract_html_meta(raw_content):
+    """Parses standard HTML <head> metadata."""
     parts = raw_content.split("</head>", 1)
 
     if len(parts) == 2:
@@ -49,15 +51,40 @@ def extract_body_and_meta(raw_content, is_markdown):
 
     parser = PostMetaParser()
     parser.feed(head_block)
-    meta = parser.meta
 
-    if is_markdown:
-        body_content = markdown.markdown(body_raw, extensions=["fenced_code"])
-    else:
-        match = re.search(
-            r"<body[^>]*>(.*?)</body>", body_raw, re.IGNORECASE | re.DOTALL
-        )
-        body_content = match.group(1).strip() if match else body_raw.strip()
+    match = re.search(r"<body[^>]*>(.*?)</body>", body_raw, re.IGNORECASE | re.DOTALL)
+    body_content = match.group(1).strip() if match else body_raw.strip()
+
+    return parser.meta, body_content
+
+
+def extract_md_meta(raw_content):
+    """Parses YAML frontmatter from Markdown files."""
+    meta = {}
+    body_raw = raw_content
+
+    # Check if the file starts with YAML frontmatter
+    if raw_content.startswith("---"):
+        # Split on the first two instances of '---'
+        parts = raw_content.split("---", 2)
+        if len(parts) >= 3:
+            try:
+                # safe_load converts the YAML into a Python dictionary natively
+                meta = yaml.safe_load(parts[1]) or {}
+            except yaml.YAMLError as e:
+                print(f"YAML Parse Error: {e}")
+
+            body_raw = parts[2].strip()
+
+    # Normalize tags: YAML might parse them as a list naturally, or a comma string
+    if "tags" in meta:
+        if isinstance(meta["tags"], str):
+            meta["tags"] = [t.strip() for t in meta["tags"].split(",") if t.strip()]
+        elif isinstance(meta["tags"], list):
+            meta["tags"] = [str(t).strip() for t in meta["tags"]]
+
+    # Compile the remaining Markdown body to HTML
+    body_content = markdown.markdown(body_raw, extensions=["fenced_code"])
 
     return meta, body_content
 
@@ -67,8 +94,15 @@ def parse_file(filepath):
         raw_content = f.read()
 
     is_markdown = filepath.endswith(".md")
-    meta, body_content = extract_body_and_meta(raw_content, is_markdown)
 
+    # Route to the correct parser
+    if is_markdown:
+        meta, body_content = extract_md_meta(raw_content)
+    else:
+        meta, body_html = extract_html_meta(raw_content)
+        body_content = body_html
+
+    # ... (The rest of your parse_file function remains exactly the same) ...
     revisions = meta.get("revisions", [])
     if revisions and isinstance(revisions, list) and len(revisions) > 0:
         meta["original_date"] = revisions[-1].get("date", "1970-01-01")
@@ -126,7 +160,9 @@ def build_site():
 
     # 1. Generate Individual Posts
     for post in posts:
-        tags_html = " ".join([f'<a href="/?tag={t}" class="tag">#{t}</a>' for t in post["meta"]["tags"]])
+        tags_html = " ".join(
+            [f'<a href="/?tag={t}" class="tag">#{t}</a>' for t in post["meta"]["tags"]]
+        )
         header_html = f"""
         <header class="post-header">
             <h1>{post["meta"].get("title", "Untitled")}</h1>
