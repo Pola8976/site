@@ -2,13 +2,16 @@ import os
 import re
 import json
 import shutil
+import markdown
 from html.parser import HTMLParser
+from jinja2 import Environment, FileSystemLoader
 
 # --- Configuration ---
 CONTENT_DIR = "content"
 DIST_DIR = "dist"
 STATIC_DIR = "static"
 TEMPLATES_DIR = "templates"
+
 
 class PostMetaParser(HTMLParser):
     def __init__(self):
@@ -20,7 +23,6 @@ class PostMetaParser(HTMLParser):
             attrs_dict = dict(attrs)
             name = attrs_dict.get("name")
             content = attrs_dict.get("content")
-            
             if not name or not content:
                 return
 
@@ -28,150 +30,172 @@ class PostMetaParser(HTMLParser):
                 try:
                     self.meta[name] = json.loads(content)
                 except json.JSONDecodeError:
-                    print(f"Warning: Failed to parse JSON for {name}")
                     self.meta[name] = None
             elif name == "tags":
                 self.meta[name] = [t.strip() for t in content.split(",") if t.strip()]
             else:
                 self.meta[name] = content
 
-def extract_body(html_string):
-    """Safely extracts the content inside <body> tags, or strips the <head>."""
-    match = re.search(r"<body[^>]*>(.*?)</body>", html_string, re.IGNORECASE | re.DOTALL)
-    if match:
-        return match.group(1).strip()
-    
-    # Fallback: if no <body> tag, strip the <head> block and return the rest
-    head_match = re.search(r"<head[^>]*>.*?</head>", html_string, re.IGNORECASE | re.DOTALL)
-    if head_match:
-        return html_string.replace(head_match.group(0), "").strip()
-    
-    return html_string.strip()
 
-def parse_file(filepath, collection_name):
-    with open(filepath, "r", encoding="utf-8") as f:
-        raw_html = f.read()
+def extract_body_and_meta(raw_content, is_markdown):
+    parts = raw_content.split("</head>", 1)
+
+    if len(parts) == 2:
+        head_block = parts[0] + "</head>"
+        body_raw = parts[1]
+    else:
+        head_block = ""
+        body_raw = raw_content
 
     parser = PostMetaParser()
-    parser.feed(raw_html)
+    parser.feed(head_block)
     meta = parser.meta
 
-    # Calculate dates from the JSON revisions array
+    if is_markdown:
+        body_content = markdown.markdown(body_raw, extensions=["fenced_code"])
+    else:
+        match = re.search(
+            r"<body[^>]*>(.*?)</body>", body_raw, re.IGNORECASE | re.DOTALL
+        )
+        body_content = match.group(1).strip() if match else body_raw.strip()
+
+    return meta, body_content
+
+
+def parse_file(filepath):
+    with open(filepath, "r", encoding="utf-8") as f:
+        raw_content = f.read()
+
+    is_markdown = filepath.endswith(".md")
+    meta, body_content = extract_body_and_meta(raw_content, is_markdown)
+
     revisions = meta.get("revisions", [])
     if revisions and isinstance(revisions, list) and len(revisions) > 0:
-        meta["last_updated"] = revisions[0].get("date", "1970-01-01")
         meta["original_date"] = revisions[-1].get("date", "1970-01-01")
     else:
-        meta["last_updated"] = "1970-01-01"
         meta["original_date"] = "1970-01-01"
-        meta["revisions"] = []
 
     if "tags" not in meta:
         meta["tags"] = []
-    
-    # Determine the URL slug
+
+    page_type = meta.get("page-type", "blog-article")
+    collection_name = "articles" if page_type == "blog-article" else "tils"
+
     filename = os.path.basename(filepath)
     name_without_ext = os.path.splitext(filename)[0]
-    slug = re.sub(r"^\d+-", "", name_without_ext) # Strip numeric sequence prefix
-    
-    body_content = extract_body(raw_html)
-    
-    # Enforce CSS isolation canvas
+    slug = re.sub(r"^\d+-", "", name_without_ext)
+
     if not body_content.startswith('<article id="post-canvas">'):
         body_content = f'<article id="post-canvas">\n{body_content}\n</article>'
-        
+
     return {
         "meta": meta,
         "slug": slug,
         "collection": collection_name,
         "url_path": f"/{collection_name}/{slug}/",
-        "body_content": body_content
+        "body_content": body_content,
+        "search_text": re.sub(r"<[^>]+>", " ", body_content).replace("\n", " "),
     }
 
-def generate_listing(base_template, title, output_rel_path, post_list):
-    """Generates an index page (homepage, /articles/, or tag pages)."""
-    list_html = '<ul class="post-list">'
-    for p in post_list:
-        date = p["meta"]["original_date"]
-        post_title = p["meta"].get("title", p["slug"])
-        list_html += f'<li><time>{date}</time> - <a href="{p["url_path"]}">{post_title}</a></li>'
-    list_html += "</ul>"
-    
-    html_out = base_template.replace("{{ title }}", title)
-    html_out = html_out.replace("{{ content }}", f"<h1>{title}</h1>\n{list_html}")
-    
-    out_path = os.path.join(DIST_DIR, output_rel_path)
-    os.makedirs(os.path.dirname(out_path), exist_ok=True)
-    with open(out_path, "w", encoding="utf-8") as f:
-        f.write(html_out)
 
 def build_site():
     print("Cleaning dist/...")
     if os.path.exists(DIST_DIR):
         shutil.rmtree(DIST_DIR)
     os.makedirs(DIST_DIR)
-    
+
     if os.path.exists(STATIC_DIR):
         shutil.copytree(STATIC_DIR, os.path.join(DIST_DIR, "static"))
-        
+
     print("Parsing content...")
     posts = []
-    for collection in ["articles", "tils"]:
-        col_dir = os.path.join(CONTENT_DIR, collection)
-        os.makedirs(col_dir, exist_ok=True) # Ensure dirs exist
-        for filename in os.listdir(col_dir):
-            if filename.endswith(".html"):
-                post = parse_file(os.path.join(col_dir, filename), collection)
-                posts.append(post)
-                
-    # Sort posts by original publish date descending
+    if os.path.exists(CONTENT_DIR):
+        for filename in os.listdir(CONTENT_DIR):
+            if filename.endswith(".html") or filename.endswith(".md"):
+                posts.append(parse_file(os.path.join(CONTENT_DIR, filename)))
+
     posts.sort(key=lambda x: x["meta"]["original_date"], reverse=True)
-    
-    # Load base template
-    base_template_path = os.path.join(TEMPLATES_DIR, "base.html")
-    with open(base_template_path, "r", encoding="utf-8") as f:
-        base_template = f.read()
+
+    # Setup Jinja2 Environment
+    env = Environment(loader=FileSystemLoader(TEMPLATES_DIR))
+    base_template = env.get_template("base.html")
+    home_template = env.get_template("home.html")
+    listing_template = env.get_template("listing.html")
 
     print("Generating pages...")
-    # Generate individual post pages
+
+    # 1. Generate Individual Posts
     for post in posts:
-        # Build the dynamic UI header for the post using its metadata
-        tags_html = " ".join([f'<a href="/tags/{t}/" class="tag">#{t}</a>' for t in post["meta"]["tags"]])
+        tags_html = " ".join([f'<a href="/?tag={t}" class="tag">#{t}</a>' for t in post["meta"]["tags"]])
         header_html = f"""
         <header class="post-header">
-            <h1>{post['meta'].get('title', 'Untitled')}</h1>
+            <h1>{post["meta"].get("title", "Untitled")}</h1>
             <div class="metadata">
-                <span>Published: {post['meta']['original_date']}</span> | 
-                <span>Rev: {post['meta'].get('revision', '1.0')}</span>
+                <span>Published: {post["meta"]["original_date"]}</span> | 
+                <span>Rev: {post["meta"].get("revision", "1.0")}</span>
             </div>
             <div class="tags">{tags_html}</div>
         </header>
         """
-        
-        # Inject content into the base template
-        html_out = base_template.replace("{{ title }}", post["meta"].get("title", "Untitled"))
-        html_out = html_out.replace("{{ content }}", header_html + "\n" + post["body_content"])
-        
+        html_out = base_template.render(
+            title=post["meta"].get("title", "Untitled"),
+            content=header_html + "\n" + post["body_content"],
+        )
         out_dir = os.path.join(DIST_DIR, post["collection"], post["slug"])
         os.makedirs(out_dir, exist_ok=True)
         with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
             f.write(html_out)
-            
-    # Generate index pages
-    generate_listing(base_template, "Latest Posts", "index.html", posts)
-    generate_listing(base_template, "Articles", "articles/index.html", [p for p in posts if p["collection"] == "articles"])
-    generate_listing(base_template, "Today I Learned", "tils/index.html", [p for p in posts if p["collection"] == "tils"])
-    
-    # Generate Tag pages
+
+    # 2. Extract Tags & Generate Search Index
     tags_map = {}
+    search_index = []
     for p in posts:
         for tag in p["meta"]["tags"]:
             tags_map.setdefault(tag, []).append(p)
-            
+        search_index.append(
+            {
+                "title": p["meta"].get("title", ""),
+                "url": p["url_path"],
+                "type": p["meta"].get("page-type", ""),
+                "tags": p["meta"]["tags"],
+                "date": p["meta"]["original_date"],
+                "content": p["search_text"][:2000],
+            }
+        )
+
+    with open(os.path.join(DIST_DIR, "search-index.json"), "w", encoding="utf-8") as f:
+        json.dump(search_index, f)
+
+    # 3. Generate Homepage with In-Situ Search
+    unique_tags = sorted(list(tags_map.keys()))
+    home_content = home_template.render(unique_tags=unique_tags, posts=posts)
+    with open(os.path.join(DIST_DIR, "index.html"), "w", encoding="utf-8") as f:
+        f.write(base_template.render(title="Home", content=home_content))
+
+    # 4. Generate Sub-collection Listings (Articles, TILs, Tags)
+    def write_listing(title, path, post_list):
+        content = listing_template.render(title=title, posts=post_list)
+        html = base_template.render(title=title, content=content)
+        out_path = os.path.join(DIST_DIR, path)
+        os.makedirs(os.path.dirname(out_path), exist_ok=True)
+        with open(out_path, "w", encoding="utf-8") as f:
+            f.write(html)
+
+    write_listing(
+        "Articles",
+        "articles/index.html",
+        [p for p in posts if p["collection"] == "articles"],
+    )
+    write_listing(
+        "Today I Learned",
+        "tils/index.html",
+        [p for p in posts if p["collection"] == "tils"],
+    )
     for tag, tag_posts in tags_map.items():
-        generate_listing(base_template, f"Tag: {tag}", f"tags/{tag}/index.html", tag_posts)
-        
+        write_listing(f"Tag: {tag}", f"tags/{tag}/index.html", tag_posts)
+
     print(f"Success! {len(posts)} posts built in /{DIST_DIR}")
+
 
 if __name__ == "__main__":
     build_site()
