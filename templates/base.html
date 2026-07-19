@@ -4,13 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ title }} | Amit Divekar</title>
-    <link rel="stylesheet" href="/static/global.css">
+
+    <!-- SEO and Autodiscovery -->
+    <link rel="canonical" href="{{ canonical_url }}">
+    <link rel="alternate" type="application/rss+xml" title="RSS Feed" href="/feed.xml">
+
+    <link rel="stylesheet" href="{{ blog_path }}/static/global.css">
 </head>
 <body>
     <nav>
-        <a href="/">Home</a>
-        <a href="/articles/">Articles</a>
-        <a href="/tils/">TILs</a>
+        <a href="{{ blog_path }}/">Home</a>
+        <a href="{{ blog_path }}/articles/">Articles</a>
+        <a href="{{ blog_path }}/tils/">TILs</a>
     </nav>
     <main>
         {{ content | safe }}
