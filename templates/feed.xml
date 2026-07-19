@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Amit Divekar's Blog</title>
+    <link>{{ base_url }}/</link>
+    <description>Updates from Amit Divekar</description>
+    <atom:link href="{{ base_url }}/feed.xml" rel="self" type="application/rss+xml" />
+    
+    {% for post in posts[:20] %}
+    <item>
+      <title>{{ post.meta.get('title', post.slug) }}</title>
+      <link>{{ base_url }}{{ post.url_path }}</link>
+      <guid isPermaLink="true">{{ base_url }}{{ post.url_path }}</guid>
+      <pubDate>{{ post.rfc_date }}</pubDate>
+      <description><![CDATA[{{ post.search_text[:400] }}...]]></description>
+    </item>
+    {% endfor %}
+  </channel>
+</rss>

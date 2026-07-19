@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amit Divekar</title>
+    <style>
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            background-color: #050608; 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            position: absolute;
+            top: 0; left: 0;
+            z-index: 1;
+        }
+        .ui-layer {
+            position: relative;
+            z-index: 10;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            text-align: center;
+            pointer-events: none;
+        }
+        .ui-content {
+            pointer-events: auto;
+            margin-bottom: 25vh; 
+        }
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            letter-spacing: 2px;
+            font-weight: 700;
+            text-shadow: 0 0 30px rgba(0, 0, 0, 0.9);
+        }
+        p { 
+            color: #cbd5e0; 
+            margin-bottom: 2.5rem;
+            font-size: 1.2rem;
+            text-shadow: 0 0 15px rgba(0, 0, 0, 0.9);
+        }
+        a.btn {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            padding: 1rem 2.5rem;
+            text-decoration: none;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(4px);
+        }
+        a.btn:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 150, 50, 0.8);
+            box-shadow: 0 0 20px rgba(255, 100, 0, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <canvas id="campCanvas"></canvas>
+    <div class="ui-layer">
+        <div class="ui-content">
+            <h1>AMIT DIVEKAR</h1>
+            <p>Platform Currently Under Construction</p>
+            <a href="/blog/" class="btn">Enter Blog</a>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('campCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        let width, height, cx, cy;
+        let particles = [];
+        let sparks = [];
+        let stars = [];
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            cx = width / 2;
+            cy = height * 0.85; 
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // 1. Static Starfield
+        for (let i = 0; i < 200; i++) {
+            stars.push({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                radius: Math.random() * 1.2,
+                alpha: Math.random() * 0.8,
+                flicker: (Math.random() * 0.01) - 0.005
+            });
+        }
+
+        // 2. Scaled-up Volumetric Fire Engine
+        class FireParticle {
+            constructor() {
+                this.reset();
+                this.life = Math.random(); 
+            }
+            reset() {
+                // Widened base for the larger logs
+                this.x = cx + (Math.random() * 120 - 60);
+                this.y = cy + (Math.random() * 30); 
+                
+                this.vx = (cx - this.x) * 0.015; 
+                this.vy = -(Math.random() * 4 + 1.5); // Faster vertical rise for scale
+                
+                this.life = 1;
+                this.decay = Math.random() * 0.01 + 0.005; 
+                
+                // Massive size increase for volumetric fill
+                this.size = Math.random() * 70 + 40; 
+                
+                this.angle = Math.random() * Math.PI * 2;
+                this.wiggleSpeed = Math.random() * 0.05 + 0.02;
+            }
+            update() {
+                this.x += this.vx + Math.sin(this.angle) * 0.8; // Wider sway
+                this.y += this.vy;
+                this.angle += this.wiggleSpeed;
+                
+                this.life -= this.decay;
+                this.size *= 0.96; 
+                
+                if (this.life <= 0 || this.size <= 2) this.reset();
+            }
+            draw() {
+                ctx.beginPath();
+                let gradient = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.size);
+                
+                let coreAlpha = this.life * 0.15; 
+                let midAlpha = this.life * 0.05;
+                
+                gradient.addColorStop(0, `rgba(255, 180, 50, ${coreAlpha})`); 
+                gradient.addColorStop(0.5, `rgba(255, 50, 0, ${midAlpha})`);  
+                gradient.addColorStop(1, `rgba(0, 0, 0, 0)`);                 
+                
+                ctx.fillStyle = gradient;
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // 3. Embers/Sparks
+        class Spark {
+            constructor() {
+                this.reset();
+                this.life = Math.random();
+            }
+            reset() {
+                this.x = cx + (Math.random() * 100 - 50);
+                this.y = cy - Math.random() * 60;
+                this.vx = (Math.random() - 0.5) * 2;
+                this.vy = -(Math.random() * 5 + 2); // Faster rise to match taller fire
+                this.life = 1;
+                this.decay = Math.random() * 0.01 + 0.004; 
+                this.size = Math.random() * 2.5 + 1; // Slightly thicker sparks
+                this.angle = Math.random() * Math.PI * 2;
+            }
+            update() {
+                this.x += this.vx + Math.sin(this.angle) * 1.5;
+                this.y += this.vy;
+                this.angle += 0.03;
+                this.life -= this.decay;
+                
+                if (this.life <= 0 && Math.random() < 0.02) this.reset();
+            }
+            draw() {
+                if (this.life <= 0) return;
+                ctx.fillStyle = `rgba(255, 200, 80, ${this.life})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 300; i++) particles.push(new FireParticle());
+        for (let i = 0; i < 100; i++) sparks.push(new Spark());
+
+        function drawLogs() {
+            ctx.lineCap = "round";
+            
+            // Back log (Scaled up)
+            ctx.lineWidth = 26;
+            ctx.strokeStyle = "#080402";
+            ctx.beginPath(); ctx.moveTo(cx - 70, cy + 20); ctx.lineTo(cx + 60, cy - 10); ctx.stroke();
+
+            // Ember bed glow (Scaled up)
+            let emberGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, 90);
+            emberGrad.addColorStop(0, 'rgba(255, 50, 0, 0.5)');
+            emberGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = emberGrad;
+            ctx.beginPath(); ctx.arc(cx, cy, 90, 0, Math.PI * 2); ctx.fill();
+
+            // Front logs (Scaled up)
+            ctx.lineWidth = 32;
+            ctx.strokeStyle = "#030100";
+            ctx.beginPath(); ctx.moveTo(cx - 80, cy); ctx.lineTo(cx + 40, cy + 30); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(cx + 70, cy - 10); ctx.lineTo(cx - 40, cy + 25); ctx.stroke();
+            
+            // Hot spots on wood
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = "rgba(255, 80, 0, 0.5)";
+            ctx.beginPath(); ctx.moveTo(cx - 20, cy + 15); ctx.lineTo(cx + 10, cy + 25); ctx.stroke();
+        }
+
+        // 4. Main Render Loop
+        function animate() {
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.fillStyle = '#050608';
+            ctx.fillRect(0, 0, width, height);
+
+            // Scaled ambient ground glow
+            let glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, 400);
+            glow.addColorStop(0, 'rgba(255, 60, 10, 0.06)');
+            glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath(); ctx.ellipse(cx, cy + 30, 350, 80, 0, 0, Math.PI * 2); ctx.fill();
+
+            stars.forEach(star => {
+                star.alpha += star.flicker;
+                if (star.alpha > 0.9 || star.alpha < 0.1) star.flicker *= -1;
+                ctx.fillStyle = `rgba(255, 255, 255, ${Math.max(0, star.alpha)})`;
+                ctx.beginPath(); ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2); ctx.fill();
+            });
+
+            drawLogs();
+
+            ctx.globalCompositeOperation = 'lighter';
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            
+            ctx.globalCompositeOperation = 'source-over';
+            sparks.forEach(s => {
+                s.update();
+                s.draw();
+            });
+
+            requestAnimationFrame(animate);
+        }
+        
+        animate();
+    </script>
+</body>
+</html>

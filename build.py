@@ -1,3 +1,5 @@
+from datetime import datetime
+from email.utils import format_datetime
 import os
 import re
 import json
@@ -10,8 +12,10 @@ from jinja2 import Environment, FileSystemLoader
 # --- Configuration ---
 CONTENT_DIR = "content"
 DIST_DIR = "dist"
+BLOG_DIR = "blog"
 STATIC_DIR = "static"
 TEMPLATES_DIR = "templates"
+PRODUCTION_URL = "https://amitdivekar.com"
 
 
 class PostMetaParser(HTMLParser):
@@ -102,7 +106,6 @@ def parse_file(filepath):
         meta, body_html = extract_html_meta(raw_content)
         body_content = body_html
 
-    # ... (The rest of your parse_file function remains exactly the same) ...
     revisions = meta.get("revisions", [])
     if revisions and isinstance(revisions, list) and len(revisions) > 0:
         meta["original_date"] = revisions[-1].get("date", "1970-01-01")
@@ -122,13 +125,21 @@ def parse_file(filepath):
     if not body_content.startswith('<article id="post-canvas">'):
         body_content = f'<article id="post-canvas">\n{body_content}\n</article>'
 
+    # Format date for RSS (RFC 2822)
+    try:
+        dt = datetime.strptime(meta["original_date"], "%Y-%m-%d")
+        rfc_date = format_datetime(dt)
+    except ValueError:
+        rfc_date = format_datetime(datetime.now())
+
     return {
         "meta": meta,
         "slug": slug,
         "collection": collection_name,
-        "url_path": f"/{collection_name}/{slug}/",
+        "url_path": f"/{BLOG_DIR}/{collection_name}/{slug}/",
         "body_content": body_content,
         "search_text": re.sub(r"<[^>]+>", " ", body_content).replace("\n", " "),
+        "rfc_date": rfc_date,
     }
 
 
@@ -138,8 +149,12 @@ def build_site():
         shutil.rmtree(DIST_DIR)
     os.makedirs(DIST_DIR)
 
+    # Create the nested /dist/blog/ directory
+    out_root = os.path.join(DIST_DIR, BLOG_DIR)
+    os.makedirs(out_root, exist_ok=True)
+
     if os.path.exists(STATIC_DIR):
-        shutil.copytree(STATIC_DIR, os.path.join(DIST_DIR, "static"))
+        shutil.copytree(STATIC_DIR, os.path.join(out_root, "static"))
 
     print("Parsing content...")
     posts = []
@@ -152,6 +167,7 @@ def build_site():
 
     # Setup Jinja2 Environment
     env = Environment(loader=FileSystemLoader(TEMPLATES_DIR))
+    env.globals["blog_path"] = f"/{BLOG_DIR}"
     base_template = env.get_template("base.html")
     home_template = env.get_template("home.html")
     listing_template = env.get_template("listing.html")
@@ -161,7 +177,10 @@ def build_site():
     # 1. Generate Individual Posts
     for post in posts:
         tags_html = " ".join(
-            [f'<a href="/?tag={t}" class="tag">#{t}</a>' for t in post["meta"]["tags"]]
+            [
+                f'<a href="/{BLOG_DIR}/?tag={t}" class="tag">#{t}</a>'
+                for t in post["meta"]["tags"]
+            ]
         )
         header_html = f"""
         <header class="post-header">
@@ -176,8 +195,9 @@ def build_site():
         html_out = base_template.render(
             title=post["meta"].get("title", "Untitled"),
             content=header_html + "\n" + post["body_content"],
+            canonical_url=f"{PRODUCTION_URL}{post['url_path']}",
         )
-        out_dir = os.path.join(DIST_DIR, post["collection"], post["slug"])
+        out_dir = os.path.join(out_root, post["collection"], post["slug"])
         os.makedirs(out_dir, exist_ok=True)
         with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
             f.write(html_out)
@@ -199,20 +219,29 @@ def build_site():
             }
         )
 
-    with open(os.path.join(DIST_DIR, "search-index.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(out_root, "search-index.json"), "w", encoding="utf-8") as f:
         json.dump(search_index, f)
 
     # 3. Generate Homepage with In-Situ Search
     unique_tags = sorted(list(tags_map.keys()))
     home_content = home_template.render(unique_tags=unique_tags, posts=posts)
-    with open(os.path.join(DIST_DIR, "index.html"), "w", encoding="utf-8") as f:
-        f.write(base_template.render(title="Home", content=home_content))
+    with open(os.path.join(out_root, "index.html"), "w", encoding="utf-8") as f:
+        f.write(
+            base_template.render(
+                title="Home",
+                content=home_content,
+                canonical_url=f"{PRODUCTION_URL}/{BLOG_DIR}/",
+            )
+        )
 
     # 4. Generate Sub-collection Listings (Articles, TILs, Tags)
     def write_listing(title, path, post_list):
         content = listing_template.render(title=title, posts=post_list)
-        html = base_template.render(title=title, content=content)
-        out_path = os.path.join(DIST_DIR, path)
+        url_path = f"/{BLOG_DIR}/" + path.replace("index.html", "")
+        html = base_template.render(
+            title=title, content=content, canonical_url=f"{PRODUCTION_URL}{url_path}"
+        )
+        out_path = os.path.join(out_root, path)
         os.makedirs(os.path.dirname(out_path), exist_ok=True)
         with open(out_path, "w", encoding="utf-8") as f:
             f.write(html)
@@ -227,10 +256,22 @@ def build_site():
         "tils/index.html",
         [p for p in posts if p["collection"] == "tils"],
     )
-    for tag, tag_posts in tags_map.items():
-        write_listing(f"Tag: {tag}", f"tags/{tag}/index.html", tag_posts)
+
+    # 5. Generate RSS Feed
+    rss_template = env.get_template("feed.xml")
+
+    rss_content = rss_template.render(posts=posts, base_url=PRODUCTION_URL)
+    with open(os.path.join(DIST_DIR, "feed.xml"), "w", encoding="utf-8") as f:
+        f.write(rss_content)
+
+    # 6. Generate Root Homepage (Under Construction)
+    root_template = env.get_template("root_index.html")
+    with open(os.path.join(DIST_DIR, "index.html"), "w", encoding="utf-8") as f:
+        f.write(root_template.render())
 
     print(f"Success! {len(posts)} posts built in /{DIST_DIR}")
+
+    print(f"Success! {len(posts)} posts built in /{out_root}")
 
 
 if __name__ == "__main__":
