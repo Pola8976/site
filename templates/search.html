@@ -1,0 +1,82 @@
+<div class="search-container">
+    <div class="search-controls">
+        <input type="text" id="searchInput" class="search-input" placeholder="Search titles and body content...">
+        
+        <div class="filter-group">
+            <strong>Type</strong>
+            <label class="radio-label"><input type="radio" name="type" value="all" checked> All</label>
+            <label class="radio-label"><input type="radio" name="type" value="blog-article"> Articles</label>
+            <label class="radio-label"><input type="radio" name="type" value="blog-til"> TILs</label>
+        </div>
+
+        <div class="filter-group" id="tagFilters">
+            <strong>Tags</strong>
+            <!-- You can add your most common tags here -->
+            <label class="checkbox-label"><input type="checkbox" value="linux"> linux</label>
+            <label class="checkbox-label"><input type="checkbox" value="c"> c</label>
+            <label class="checkbox-label"><input type="checkbox" value="networking"> networking</label>
+        </div>
+    </div>
+
+    <ul class="post-list" id="searchResults"></ul>
+</div>
+
+<script>
+    let posts = [];
+
+    fetch('/search-index.json')
+        .then(response => response.json())
+        .then(data => {
+            posts = data;
+            renderResults(posts); 
+        });
+
+    const searchInput = document.getElementById('searchInput');
+    const typeRadios = document.querySelectorAll('input[name="type"]');
+    const tagCheckboxes = document.querySelectorAll('#tagFilters input');
+    const resultsContainer = document.getElementById('searchResults');
+
+    function filterPosts() {
+        const query = searchInput.value.toLowerCase();
+        const selectedType = document.querySelector('input[name="type"]:checked').value;
+        
+        const selectedTags = Array.from(tagCheckboxes)
+                                  .filter(cb => cb.checked)
+                                  .map(cb => cb.value);
+
+        const filtered = posts.filter(post => {
+            const matchesText = post.title.toLowerCase().includes(query) || 
+                                post.content.toLowerCase().includes(query);
+            const matchesType = selectedType === 'all' || post.type === selectedType;
+            const matchesTags = selectedTags.length === 0 || 
+                                selectedTags.every(tag => post.tags.includes(tag));
+
+            return matchesText && matchesType && matchesTags;
+        });
+
+        renderResults(filtered);
+    }
+
+    function renderResults(results) {
+        resultsContainer.innerHTML = '';
+        if (results.length === 0) {
+            resultsContainer.innerHTML = '<li>No results found.</li>';
+            return;
+        }
+
+        results.forEach(post => {
+            const li = document.createElement('li');
+            const tagHtml = post.tags.map(t => `<span class="tag">#${t}</span>`).join('');
+            li.innerHTML = `
+                <time>${post.date}</time> 
+                <a href="${post.url}">${post.title}</a> 
+                ${tagHtml}
+            `;
+            resultsContainer.appendChild(li);
+        });
+    }
+
+    searchInput.addEventListener('input', filterPosts);
+    typeRadios.forEach(radio => radio.addEventListener('change', filterPosts));
+    tagCheckboxes.forEach(cb => cb.addEventListener('change', filterPosts));
+</script>

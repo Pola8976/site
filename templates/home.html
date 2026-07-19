@@ -1,0 +1,150 @@
+<div class="home-search-section">
+    <div class="search-bar-wrapper">
+        <input type="text" id="searchInput" class="search-input-fancy" placeholder="Search articles, TILs, and snippets...">
+        <button id="filterToggle" class="filter-toggle-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+            Filters
+        </button>
+    </div>
+    
+    <div id="filterPanel" class="filter-panel hidden">
+        <div class="filter-group">
+            <strong>Content Type</strong>
+            <label class="radio-label"><input type="radio" name="type" value="all" checked> All</label>
+            <label class="radio-label"><input type="radio" name="type" value="blog-article"> Articles</label>
+            <label class="radio-label"><input type="radio" name="type" value="blog-til"> TILs</label>
+        </div>
+        <div class="filter-group">
+            <strong>Tags</strong>
+            <div class="tag-filters" id="tagFilters">
+                {% for tag in unique_tags %}
+                <label class="tag-checkbox">
+                    <input type="checkbox" value="{{ tag }}"> {{ tag }}
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<ul class="post-list" id="searchResults">
+    {% for post in posts %}
+    <li class="post-item" data-type="{{ post.meta.get('page-type', '') }}" data-tags="{{ post.meta.tags | join(',') }}" data-search="{{ post.meta.get('title', post.slug) | lower }} {{ post.search_text | lower | e }}">
+        <time>{{ post.meta.original_date }}</time> 
+        <a href="{{ post.url_path }}">{{ post.meta.get('title', post.slug) }}</a> 
+        <div class="list-tags">
+            {% for tag in post.meta.tags %}
+            <span class="tag">#{{ tag }}</span>
+            {% endfor %}
+        </div>
+    </li>
+    {% endfor %}
+</ul>
+
+<script>
+    const searchInput = document.getElementById('searchInput');
+    const filterToggle = document.getElementById('filterToggle');
+    const filterPanel = document.getElementById('filterPanel');
+    const typeRadios = document.querySelectorAll('input[name="type"]');
+    const tagCheckboxes = document.querySelectorAll('#tagFilters input');
+    const postItems = document.querySelectorAll('.post-item');
+
+    filterToggle.addEventListener('click', () => {
+        filterPanel.classList.toggle('hidden');
+    });
+
+    function filterDOM() {
+        const query = searchInput.value.toLowerCase();
+        const selectedType = document.querySelector('input[name="type"]:checked').value;
+        const selectedTags = Array.from(tagCheckboxes).filter(cb => cb.checked).map(cb => cb.value);
+
+        // 1. Filter the DOM
+        postItems.forEach(item => {
+            const searchText = item.getAttribute('data-search');
+            const type = item.getAttribute('data-type');
+            const tags = item.getAttribute('data-tags') ? item.getAttribute('data-tags').split(',') : [];
+
+            const matchesText = searchText.includes(query);
+            const matchesType = selectedType === 'all' || type === selectedType;
+            const matchesTags = selectedTags.length === 0 || selectedTags.every(t => tags.includes(t));
+
+            if (matchesText && matchesType && matchesTags) {
+                item.style.display = 'flex';
+            } else {
+                item.style.display = 'none';
+            }
+        });
+
+        // 2. Serialize State to URL
+        const url = new URL(window.location);
+
+        if (query) {
+            url.searchParams.set('q', query);
+        } else {
+            url.searchParams.delete('q');
+        }
+
+        if (selectedType !== 'all') {
+            url.searchParams.set('type', selectedType);
+        } else {
+            url.searchParams.delete('type');
+        }
+
+        if (selectedTags.length > 0) {
+            url.searchParams.set('tag', selectedTags.join(','));
+        } else {
+            url.searchParams.delete('tag');
+        }
+
+        // Use replaceState instead of pushState so typing doesn't flood the browser history
+        window.history.replaceState({}, '', url);
+    }
+
+    // 3. Attach Event Listeners
+    searchInput.addEventListener('input', filterDOM);
+    typeRadios.forEach(r => r.addEventListener('change', filterDOM));
+    tagCheckboxes.forEach(cb => cb.addEventListener('change', filterDOM));
+
+    // 4. Initialization on Page Load (Deserialization)
+    document.addEventListener("DOMContentLoaded", () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        let openPanel = false;
+
+        // Restore Text Query
+        const qParam = urlParams.get('q');
+        if (qParam) {
+            searchInput.value = qParam;
+        }
+
+        // Restore Type Radio
+        const typeParam = urlParams.get('type');
+        if (typeParam) {
+            const radio = document.querySelector(`input[name="type"][value="${typeParam}"]`);
+            if (radio) {
+                radio.checked = true;
+                openPanel = true;
+            }
+        }
+
+        // Restore Tags (Supports multiple tags separated by commas)
+        const tagParam = urlParams.get('tag');
+        if (tagParam) {
+            const tags = tagParam.split(',');
+            tags.forEach(t => {
+                const checkbox = document.querySelector(`#tagFilters input[value="${t}"]`);
+                if (checkbox) {
+                    checkbox.checked = true;
+                }
+            });
+            openPanel = true;
+        }
+
+        // If a filter was applied via URL, reveal the panel so the user has context
+        if (openPanel) {
+            filterPanel.classList.remove('hidden');
+        }
+
+        // Execute the filter immediately to apply the initial state
+        filterDOM();
+    });
+</script>

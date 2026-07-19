@@ -1,0 +1,56 @@
+<head>
+    <meta name="title" content="How Docker Namespaces and fixuid Broke My Tmux Autosaves">
+    <meta name="page-type" content="blog-article">
+    <meta name="tags" content="linux, tmux, plugins, continuum, docker">
+    <meta name="revisions" content='[{"date": "2026-07-19"}]'>
+</head>
+
+<p>If you use <code>tmux</code> heavily, you probably use <code>tmux-continuum</code> to automatically save your sessions in the background. Recently, my autosaves just... stopped. No errors, no crashing, just silent failure.</p>
+
+<p>After dropping into the terminal to debug, I stumbled into a fascinating edge case involving Linux kernel namespaces, Docker, and user permissions.</p>
+
+<p>Here is how a perfectly configured Docker container broke a host-machine shell plugin.</p>
+
+<h2>The Phantom Server</h2>
+
+<p>When <code>tmux-continuum</code> initializes, it has a built-in safety check: if it detects more than one <code>tmux</code> server running under your user account, it intentionally aborts the autosave setup. It does this to prevent a race condition where two separate environments try to overwrite your save files at the exact same time.</p>
+
+<p>To check this, the plugin basically runs a raw process count:</p>
+
+<pre><code>pgrep -u $USER tmux</code></pre>
+
+<p>When I ran this on my host machine, it returned <em>two</em> running servers. One was my actual host session, bound to the default socket in <code>/tmp/</code>. But the second server was a phantom—it had no accessible socket on the host filesystem, and its parent process was tied to a user-level <code>systemd</code> scope.</p>
+
+<h2>The Docker "One-Way Mirror"</h2>
+
+<p>The phantom process turned out to be a <code>tmux</code> session running <em>inside</em> one of my local Docker containers.</p>
+
+<p>This happens because Docker containers aren't virtual machines; they don't run their own isolated OS kernels. They share the host's Linux kernel, utilizing <strong>PID Namespaces</strong> to create a sensory deprivation tank for the processes inside.</p>
+
+<p>Because of these namespaces, the visibility is a one-way mirror:</p>
+<ul>
+    <li><strong>Inside the container:</strong> <code>pgrep tmux</code> only sees the container's processes. It is completely blind to the host.</li>
+    <li><strong>On the host:</strong> The host kernel holds the master ledger. It can see every process running on the machine, including the ones trapped inside the container.</li>
+</ul>
+
+<h2>The fixuid Trap</h2>
+
+<p>But wait—why did the host kernel think <em>my</em> user owned the container's <code>tmux</code> process? Doesn't Docker usually run things as root or an isolated container user?</p>
+
+<p>Enter <strong><code>fixuid</code></strong>.</p>
+
+<p>I use <code>fixuid</code> in my containers to solve the classic Docker volume permission nightmare. On container startup, <code>fixuid</code> intercepts the execution, dynamically rewrites the container's internal UID to match my exact host UID, and drops root privileges. This beautifully ensures that any files created in the container aren't owned by <code>root</code> on my host machine.</p>
+
+<p>But by solving the storage problem, it created a process collision. Because <code>fixuid</code> forced the containerized user to perfectly match my host UID, the host kernel accurately reported that my user account was running <em>both</em> <code>tmux</code> servers.</p>
+
+<p><code>tmux-continuum</code> saw the raw process count of <code>2</code>, assumed my save files were in imminent danger of a race condition, and hit the emergency brake.</p>
+
+<h2>The Fix</h2>
+
+<p>The solution is to avoid hacky workarounds (like forcing scripts into your <code>~/.tmux.conf</code> as a band-aid). Instead, you must clear the process collision.</p>
+
+<p>Use <code>pgrep -a tmux</code> to identify the rogue containerized sessions, and then issue a clean <code>pkill -f tmux</code> to wipe the slate clean. As soon as you start a fresh <code>tmux</code> instance, <code>continuum</code> kicks into action, passes its safety checks natively, and dynamically injects its own script into <code>status-right</code> exactly as intended.</p>
+
+<div class="callout callout-info">
+    <strong>Takeaway:</strong> The host kernel always knows what Docker is hiding. When in doubt, check your namespaces.
+</div>

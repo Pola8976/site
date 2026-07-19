@@ -1,0 +1,16 @@
+[project]
+name = "personal-site-generator"
+version = "1.0.0"
+description = "Generates servable web files from source"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "jinja2>=3.1.6",
+    "markdown>=3.10.2",
+]
+
+[tool.uv]
+required-version = ">=0.11.21"
+# Supply chain hardening: ignore packages published less than 7 days ago.
+# Override for urgent patches: uv lock --exclude-newer "0 days"
+exclude-newer = "7 days"
