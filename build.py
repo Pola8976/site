@@ -108,9 +108,13 @@ def parse_file(filepath):
 
     revisions = meta.get("revisions", [])
     if revisions and isinstance(revisions, list) and len(revisions) > 0:
-        meta["original_date"] = revisions[-1].get("date", "1970-01-01")
+        # Original publish date is the first entry
+        meta["original_date"] = revisions[0].get("date", "1970-01-01")
+        # Current revision number comes from the latest entry
+        meta["revision"] = str(revisions[-1].get("number", "1.0"))
     else:
         meta["original_date"] = "1970-01-01"
+        meta["revision"] = "1.0"
 
     if "tags" not in meta:
         meta["tags"] = []
