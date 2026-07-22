@@ -1,0 +1,69 @@
+<head>
+    <meta name="title" content="Mastering Git Worktrees: A Persistent Workspace Workflow">
+    <meta name="page-type" content="blog-article">
+    <meta name="tags" content="linux, git, workflow">
+    <meta name="revisions" content='[{"date": "2026-07-22"}]'>
+</head>
+
+<h1>Mastering Git Worktrees: A Persistent Workspace Workflow</h1>
+
+<p>If you regularly juggle multiple branches, you know the pain of stashing changes, checking out a new branch, and waiting for your IDE to re-index the world. Git worktrees solve this by allowing you to check out multiple branches simultaneously in separate directories, all backed by a single local repository.</p>
+
+<p>However, the default worktree experience can lead to a messy directory structure and confused IDEs. Here is the persistent workflow I use to keep my workspaces organized, IDEs happy, and context-switching instantaneous.</p>
+
+<h2>Setting Up the Foundation: The Bare Clone</h2>
+
+<p>To prevent having a "main" working directory that acts differently from your other worktrees, the best approach is to start with a bare clone. A bare clone contains the repository data but no working files.</p>
+
+<ol>
+    <li>Initialize a bare repository in your desired project directory: <code>git init --bare .git</code></li>
+    <li>Add your remote origin: <code>git remote add origin REMOTE_URL</code></li>
+    <li>Configure fetching to map all remote branches properly (since bare repos don't do this by default): <code>git config remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*'</code></li>
+    <li>Fetch the repository data: <code>git fetch</code></li>
+</ol>
+
+<h2>Handling Brand New Repositories</h2>
+
+<p>Git worktrees require at least one valid branch to exist. If you are initializing a brand-new repository without any remotes or branches, the standard worktree creation commands will fail.</p>
+
+<p>To fix this, you can simulate an initial empty commit to establish a <code>main</code> branch without touching the working tree. Run the setup steps above, and then execute this command:</p>
+
+<pre><code>git update-ref refs/heads/main $(git commit-tree $(git write-tree) -m "Initial commit")</code></pre>
+
+<h2>Enabling Relative Paths</h2>
+
+<p>By default, Git links worktrees to the bare repository using absolute paths. If you ever move or rename the parent directory, these internal links will break, and your worktrees will become inaccessible. To prevent this, it is highly recommended to configure Git to use relative paths globally (available in Git 2.47 and later):</p>
+
+<pre><code>git config --global worktree.useRelativePaths true</code></pre>
+
+<h2>The Persistent Worktree Strategy</h2>
+
+<p>With the bare repository set up, you can start creating worktrees using commands like <code>git worktree add ./primary feature/blah</code> or <code>git worktree add ./primary -b feature/blah main</code>. However, constantly spinning up and deleting worktrees creates problems.</p>
+
+<p>Many IDEs tie their workspace configuration, indexing data, and local history to the directory name. If you delete and recreate directories for every branch, you lose that context. Furthermore, generic names like "primary" or "feature" become completely unreadable when you have multiple workspaces open across different repositories.</p>
+
+<p>My solution is to use three permanent worktrees, explicitly prefixed with the repository name:</p>
+
+<ul>
+    <li><strong>REPO_NAME.0</strong>: The reference worktree. Used for code reviews, reading the main branch, or referencing upstream changes without disturbing active work.</li>
+    <li><strong>REPO_NAME.1</strong>: The primary worktree. Dedicated to active feature development or major bug fixes.</li>
+    <li><strong>REPO_NAME.2</strong>: The secondary worktree. Spun up for minor hotfixes, quick experiments, or isolated tasks that interrupt primary work.</li>
+</ul>
+
+<p>Because these directories are permanent, IDE metadata is perfectly preserved. When you finish a task, you simply checkout a different branch inside the existing <code>REPO_NAME.1</code> directory, rather than deleting the worktree itself.</p>
+
+<p>This structure also leaves room for automated tools like Copilot to spin up and tear down their own ad-hoc worktrees in the background without interfering with your primary workspaces.</p>
+
+<h2>Final Directory Structure</h2>
+
+<p>Following this approach, your project folder will look clean, organized, and strictly compartmentalized:</p>
+
+<pre><code>REPO_NAME/
+├── .git/                 (The bare repository data)
+├── REPO_NAME.0/          (Reference)
+├── REPO_NAME.1/          (Primary work)
+├── REPO_NAME.2/          (Minor tasks)
+└── additional worktrees/ (Optional ad-hoc tool worktrees)
+</code></pre>
+
+<p>By treating worktrees as persistent slots rather than ephemeral branch folders, you get all the benefits of parallel branch checkouts with none of the IDE friction.</p>
