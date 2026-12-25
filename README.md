@@ -22,6 +22,10 @@ Leave the server running and rerun the build in a second terminal after edits.
 Refresh the browser to see changes. **Each build deletes and recreates `dist/`**,
 so edit the sources, never the generated pages.
 
+Preview the [404 page](http://127.0.0.1:8000/404.html) directly. Cloudflare
+Pages serves the top-level `404.html` for missing URLs, while Python's local
+server uses its own error page.
+
 ## Write a post
 
 Add an `.html` or `.md` file directly under `content/`. Every such file is

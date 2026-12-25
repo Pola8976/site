@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block head %}
+    <meta name="robots" content="noindex">
+    <link rel="stylesheet" href="{{ blog_path }}/static/trail.css{{ asset_query['trail.css'] }}">
+    <script defer src="{{ blog_path }}/static/trail.js{{ asset_query['trail.js'] }}"></script>
+{% endblock %}
+
+{% block content %}
+<section class="lost" aria-labelledby="lost-title">
+    <div class="bearing">404 &nbsp;/&nbsp; Page not found</div>
+    <h1 id="lost-title">You've wandered <em>off the map.</em></h1>
+    <p>We sent a search party. <span>So far, they've found a stick.</span></p>
+    <div class="valley">
+        <div class="plate">
+            {% include "valley.svg" %}
+            <nav class="waypost" aria-label="Back to the trail">
+                <a href="/">Home</a>
+                <a href="{{ blog_path }}/">Blog</a>
+            </nav>
+            <button type="button" class="speech" title="Next line" hidden>
+                <span>Checked the cache?</span><span class="sr-only"> Next line</span>
+            </button>
+        </div>
+    </div>
+    <div class="controls">
+        <button type="button" id="pause" hidden>
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path class="pause-icon" d="M3 2h3v12H3zm7 0h3v12h-3z"/>
+                <path class="play-icon" d="M3 1 15 8 3 15Z"/>
+            </svg>
+            <span>Pause search</span>
+        </button>
+        <button type="button" id="next" hidden>Next line <span aria-hidden="true">&rarr;</span></button>
+    </div>
+</section>
+{% endblock %}

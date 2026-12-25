@@ -176,15 +176,22 @@ def build_site():
     # Setup Jinja2 Environment
     env = Environment(loader=FileSystemLoader(TEMPLATES_DIR))
     env.globals["blog_path"] = f"/{BLOG_DIR}"
-    css_path = os.path.join(out_root, "static", "global.css")
-    if os.path.isfile(css_path):
-        with open(css_path, "rb") as css:
-            env.globals["css_version"] = sha256(css.read()).hexdigest()[:12]
+    asset_query = {}
+    for name in ("global.css", "trail.css", "trail.js"):
+        path = os.path.join(out_root, "static", name)
+        if os.path.isfile(path):
+            with open(path, "rb") as asset:
+                asset_query[name] = "?v=" + sha256(asset.read()).hexdigest()[:12]
+    env.globals["asset_query"] = asset_query
     post_template = env.get_template("post.html")
     home_template = env.get_template("home.html")
     listing_template = env.get_template("listing.html")
 
     print("Generating pages...")
+
+    not_found = env.get_template("404.html")
+    with open(os.path.join(DIST_DIR, "404.html"), "w", encoding="utf-8") as f:
+        f.write(not_found.render(title="404 · Off the map"))
 
     # 1. Generate Individual Posts
     for post in posts:
