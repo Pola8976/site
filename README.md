@@ -1,0 +1,104 @@
+# amitdivekar.com
+
+The source for [amitdivekar.com](https://amitdivekar.com/). `build.py` turns HTML
+and Markdown posts into a static site with Jinja templates. The published site
+needs no Python server or database.
+
+## Build and preview
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run
+these commands from the repository root:
+
+```sh
+uv run --frozen build.py
+uv run --frozen python -m http.server 8000 --bind 127.0.0.1 --directory dist
+```
+
+Open [the homepage](http://127.0.0.1:8000/) or [the blog](http://127.0.0.1:8000/blog/).
+The project uses Python 3.14 and requires uv 0.11.21 or newer. On the first run,
+uv sets up the environment using `uv.lock`.
+
+Leave the server running and rerun the build in a second terminal after edits.
+Refresh the browser to see changes. **Each build deletes and recreates `dist/`**,
+so edit the sources, never the generated pages.
+
+## Write a post
+
+Add an `.html` or `.md` file directly under `content/`. Every such file is
+published. The builder strips the numeric prefix from the filename to make
+the URL. For example, `00003-example.md` with `page-type: blog-til` becomes
+`/blog/tils/example/`. Keep the part after the prefix unique within a collection.
+
+### Markdown
+
+Start the file with YAML frontmatter. Quote dates so the YAML parser keeps
+them as strings. Fenced code blocks are supported.
+
+```markdown
+---
+title: "An example note"
+page-type: blog-til
+tags: [git, workflow]
+revisions:
+  - date: "2026-07-22"
+    number: "1.0"
+---
+
+The first paragraph goes here.
+```
+
+### HTML
+
+Put metadata in a `<head>` block, followed by the post body. `revisions`
+contains JSON; use single quotes around the attribute and double quotes
+inside the JSON.
+
+```html
+<head>
+    <meta name="title" content="An example article">
+    <meta name="page-type" content="blog-article">
+    <meta name="tags" content="git, workflow">
+    <meta name="revisions" content='[{"date":"2026-07-22","number":"1.0"}]'>
+</head>
+
+<p>The first paragraph goes here.</p>
+```
+
+For both formats:
+
+- Use `blog-article` for `/blog/articles/` or `blog-til` for `/blog/tils/`
+  (Today I Learned).
+- The template renders the title. Start the body with prose and use `##` or
+  `<h2>` for sections. A colon followed by a space separates the title and
+  subtitle on the post page.
+- Append revisions in chronological order. The first date determines the
+  publication date and sort order. The last `number` is the displayed revision.
+- Put assets in `static/` and reference them as `/blog/static/filename`.
+
+## Layout and behaviour
+
+| Source | Purpose |
+| --- | --- |
+| `build.py` | Parses metadata, sorts posts, renders pages and copies assets |
+| `templates/base.html` | Shared page structure, navigation and theme switch |
+| `templates/root_index.html` | Homepage with the three most recent posts |
+| `templates/home.html`, `listing.html`, `post_list.html` | Blog search and collection lists |
+| `templates/post.html` | Post title, date, revision, tags and body |
+| `templates/mountains.svg`, `static/global.css`, `static/theme.js` | Paper illustration, styles and theme behaviour |
+| `templates/feed.xml` | RSS feed for the latest 20 posts |
+
+Paper starts in light mode. The moon button switches to the night illustration
+and dark palette. The browser remembers the choice when local storage is
+available. Reduced motion skips the transition.
+
+Blog search filters the rendered posts in the browser. Copy the URL to share
+a search, for example [`/blog/?q=worktree&tag=git`](http://127.0.0.1:8000/blog/?q=worktree&tag=git).
+The build also writes `/blog/search-index.json`, but the blog page does not
+need to fetch it.
+
+## Publish
+
+Serve the **contents of `dist/`** at the domain root, with directory indexes
+enabled. The homepage and `/feed.xml` sit alongside `/blog/`, not inside it.
+`PRODUCTION_URL` in `build.py` supplies the origin for canonical and RSS links.
+The build does not deploy anything.

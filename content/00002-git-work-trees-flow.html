@@ -9,6 +9,43 @@
 
 <p>However, the default worktree experience can lead to a messy directory structure and confused IDEs. Here is the persistent workflow I use to keep my workspaces organized, IDEs happy, and context-switching instantaneous.</p>
 
+<link rel="stylesheet" href="/blog/static/worktrees.css">
+<figure class="worktrees">
+    <figcaption>One repository, three worktrees</figcaption>
+    <div class="repo">.git</div>
+    <svg class="fork" viewBox="0 0 600 38" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+            <g id="folder" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                <path d="M3 42V7Q3 3 7 3H24L31 10H54Q58 10 58 14V42Z" fill="var(--tab)"/>
+                <path d="M3 42 9 18H62L56 42Q55 45 52 45H6Q3 45 3 42Z" fill="var(--face)"/>
+            </g>
+        </defs>
+        <path d="M300 0V8Q300 19 289 19H111Q100 19 100 30V38"/>
+        <path d="M300 0V38"/>
+        <path d="M300 0V8Q300 19 311 19H489Q500 19 500 30V38"/>
+    </svg>
+    <div class="folders" role="radiogroup" aria-label="Select a worktree">
+        <label>
+            <input type="radio" name="worktree" value="reference" aria-describedby="reference">
+            <svg viewBox="0 0 64 48" aria-hidden="true"><use href="#folder"/><text x="32" y="36">.0</text></svg>
+            Reference
+        </label>
+        <label>
+            <input type="radio" name="worktree" value="primary" aria-describedby="primary" checked>
+            <svg viewBox="0 0 64 48" aria-hidden="true"><use href="#folder"/><text x="32" y="36">.1</text></svg>
+            Primary
+        </label>
+        <label>
+            <input type="radio" name="worktree" value="fix" aria-describedby="fix">
+            <svg viewBox="0 0 64 48" aria-hidden="true"><use href="#folder"/><text x="32" y="36">.2</text></svg>
+            Quick fix
+        </label>
+    </div>
+    <div id="reference"><code>site.0 &rarr; main</code><br>Check the original code without touching your edits.</div>
+    <div id="primary"><code>site.1 &rarr; feature/theming</code><br>Work on the theme while the reference stays open.</div>
+    <div id="fix"><code>site.2 &rarr; fix/typo</code><br>Fix a typo without stashing the unfinished theme.</div>
+</figure>
+
 <h2>Setting Up the Foundation: The Bare Clone</h2>
 
 <p>To prevent having a "main" working directory that acts differently from your other worktrees, the best approach is to start with a bare clone. A bare clone contains the repository data but no working files.</p>

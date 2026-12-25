@@ -1,0 +1,19 @@
+<ul class="post-list">
+    {% for post in posts %}
+    {% set name = post.meta.get('title', post.slug) %}
+    <li{% if section == 'blog' %} class="post-item" data-type="{{ post.meta.get('page-type', 'blog-article') | e }}"
+        data-tags="{{ post.meta.tags | join(',') | e }}" data-search="{{ name | lower | e }} {{ post.search_text | lower | e }}"{% endif %}>
+        <time datetime="{{ post.meta.original_date }}">{{ post.date_label }}</time>
+        <a class="forward" href="{{ post.url_path }}">{{ name | e }}</a>
+        {% if section and post.meta.tags %}
+        <div class="list-tags">
+            {% for tag in post.meta.tags %}
+            <span>#{{ tag | e }}</span>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </li>
+    {% else %}
+    <li class="empty">Nothing here yet.</li>
+    {% endfor %}
+</ul>

@@ -1,0 +1,65 @@
+.worktrees {
+    margin: 2.2rem 0;
+    padding: 1.5rem 0;
+    border-block: 1px solid var(--rule);
+    text-align: center;
+    text-wrap: balance;
+    font: 1rem/1.6 var(--font-sans);
+}
+
+.worktrees figcaption { font: italic 500 1.45rem var(--display); }
+.worktrees .repo {
+    width: fit-content;
+    margin: 1rem auto 0;
+    padding: 0.25em 1em;
+    border: 1.5px solid;
+    border-radius: var(--radius);
+    color: var(--accent);
+    font: 500 1rem var(--font-mono);
+}
+
+.worktrees .fork {
+    display: block;
+    width: 100%;
+    height: 38px;
+    stroke: var(--rule);
+    fill: none;
+    stroke-width: 2;
+}
+
+.worktrees .folders {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin-bottom: 1rem;
+}
+
+.worktrees label {
+    --tab: var(--rule);
+    --face: var(--bg);
+    position: relative;
+    color: var(--muted);
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.worktrees input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.worktrees label:has(:focus-visible) { outline: 2px solid var(--accent); }
+.worktrees label:hover { color: var(--accent); }
+.worktrees label:has(:checked) {
+    --tab: var(--accent);
+    --face: var(--accent-soft);
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+}
+.worktrees label svg { display: block; margin: 0 auto 0.5rem; width: 3.6rem; }
+.worktrees text { text-anchor: middle; fill: currentColor; font: 500 16px var(--font-mono); }
+.worktrees code { background: none; font-size: 0.93rem; color: var(--accent); }
+
+.worktrees:has([value="reference"]:checked) .fork > path:nth-of-type(1),
+.worktrees:has([value="primary"]:checked) .fork > path:nth-of-type(2),
+.worktrees:has([value="fix"]:checked) .fork > path:nth-of-type(3) { stroke: var(--accent); }
+
+.worktrees:has([value="reference"]:not(:checked)) #reference,
+.worktrees:has([value="primary"]:not(:checked)) #primary,
+.worktrees:has([value="fix"]:not(:checked)) #fix { display: none; }
