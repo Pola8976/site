@@ -22,7 +22,7 @@
     --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
 
     --pad: clamp(1.2rem, 5vw, 3.5rem);
-    --measure: 40rem;
+    --measure: 47rem;
     --radius: 3px;
 }
 
@@ -221,7 +221,7 @@ a:hover { text-decoration-thickness: 2px; }
    ========================================================================== */
 .post-header {
     text-align: center;
-    max-width: 47rem;
+    max-width: var(--measure);
     margin: 3rem auto 2.2rem;
 }
 
