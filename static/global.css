@@ -59,14 +59,38 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
     margin: 0 auto;
     max-width: calc(53rem + 2 * var(--pad));
-    padding: 0 var(--pad) 4rem;
+    padding: 0 var(--pad);
     background: var(--bg);
     color: var(--text);
     font-family: var(--font-serif);
     font-size: 1.125rem;
     line-height: 1.65;
+}
+
+main { flex: 1; }
+
+.site-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 3rem;
+    padding: 1.25rem 0 2rem;
+    border-top: 3px double var(--rule);
+    font: 500 0.95rem/1.8 var(--font-sans);
+}
+
+.site-footer small { color: var(--muted); font: 400 0.9rem var(--font-sans); }
+.site-footer nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem clamp(0.6rem, 3vw, 2rem);
 }
 
 h1, h2, h3, h4 {
@@ -527,6 +551,7 @@ pre code {
 
 @media (max-width: 610px) {
     .site-header { padding: 0.75rem 0; font-size: 0.93rem; }
+    .site-footer { flex-direction: column-reverse; }
     .site-name { font-size: 1.08rem; gap: 0.35rem; }
     .site-header nav { gap: 0.9rem; }
     [data-theme="dark"] .site-header nav a { font-size: 0.78rem; letter-spacing: 0.04em; }
@@ -544,6 +569,7 @@ pre code {
 
 @media (max-width: 380px) {
     .site-name::before { display: none; }
+    .site-footer nav { font-size: 0.875rem; }
     .site-header nav { gap: 0.65rem; }
     .filter-toggle-btn { padding: 0 0.65rem; }
 }
