@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block content %}
+<header class="post-header">
+    <a class="back" href="{{ blog_path }}/{{ section }}/">&larr; {{ 'Articles' if section == 'articles' else 'TILs' }}</a>
+    {% set heading, separator, subtitle = title.partition(': ') %}
+    <h1>{{ heading | e }}{% if separator %}: <span>{{ subtitle | e }}</span>{% endif %}</h1>
+    <div class="metadata">
+        <time datetime="{{ post.meta.original_date }}">{{ post.date_label }}</time>
+        <span>Rev. {{ post.meta.revision | e }}</span>
+    </div>
+    <div class="tags">
+        {% for tag in post.meta.tags %}
+        <a href="{{ blog_path }}/?tag={{ tag | urlencode }}">#{{ tag | e }}</a>
+        {% endfor %}
+    </div>
+</header>
+{{ post.body_content | safe }}
+<a class="forward end" href="{{ blog_path }}/">Back to the blog</a>
+{% endblock %}

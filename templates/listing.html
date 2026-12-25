@@ -1,14 +1,11 @@
-<h1>{{ title }}</h1>
-<ul class="post-list">
-    {% for post in posts %}
-    <li>
-        <time>{{ post.meta.original_date }}</time> 
-        <a href="{{ post.url_path }}">{{ post.meta.get('title', post.slug) }}</a>
-        <div class="list-tags">
-            {% for tag in post.meta.tags %}
-            <span class="tag">#{{ tag }}</span>
-            {% endfor %}
-        </div>
-    </li>
-    {% endfor %}
-</ul>
+{% extends "base.html" %}
+
+{% block content %}
+<div class="index-head">
+    <h1>{{ title }}</h1>
+    {% include "mountains.svg" %}
+</div>
+{% block filters %}{% endblock %}
+{% include "post_list.html" %}
+{% block scripts %}{% endblock %}
+{% endblock %}

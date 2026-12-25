@@ -132,14 +132,17 @@ def parse_file(filepath):
     # Format date for RSS (RFC 2822)
     try:
         dt = datetime.strptime(meta["original_date"], "%Y-%m-%d")
+        date_label = f"{dt.day} {dt:%b %Y}"
         rfc_date = format_datetime(dt)
     except ValueError:
+        date_label = meta["original_date"]
         rfc_date = format_datetime(datetime.now())
 
     return {
         "meta": meta,
         "slug": slug,
         "collection": collection_name,
+        "date_label": date_label,
         "url_path": f"/{BLOG_DIR}/{collection_name}/{slug}/",
         "body_content": body_content,
         "search_text": re.sub(r"<[^>]+>", " ", body_content).replace("\n", " "),
@@ -172,7 +175,7 @@ def build_site():
     # Setup Jinja2 Environment
     env = Environment(loader=FileSystemLoader(TEMPLATES_DIR))
     env.globals["blog_path"] = f"/{BLOG_DIR}"
-    base_template = env.get_template("base.html")
+    post_template = env.get_template("post.html")
     home_template = env.get_template("home.html")
     listing_template = env.get_template("listing.html")
 
@@ -180,25 +183,10 @@ def build_site():
 
     # 1. Generate Individual Posts
     for post in posts:
-        tags_html = " ".join(
-            [
-                f'<a href="/{BLOG_DIR}/?tag={t}" class="tag">#{t}</a>'
-                for t in post["meta"]["tags"]
-            ]
-        )
-        header_html = f"""
-        <header class="post-header">
-            <h1>{post["meta"].get("title", "Untitled")}</h1>
-            <div class="metadata">
-                <span>Published: {post["meta"]["original_date"]}</span> | 
-                <span>Rev: {post["meta"].get("revision", "1.0")}</span>
-            </div>
-            <div class="tags">{tags_html}</div>
-        </header>
-        """
-        html_out = base_template.render(
+        html_out = post_template.render(
+            post=post,
+            section=post["collection"],
             title=post["meta"].get("title", "Untitled"),
-            content=header_html + "\n" + post["body_content"],
             canonical_url=f"{PRODUCTION_URL}{post['url_path']}",
         )
         out_dir = os.path.join(out_root, post["collection"], post["slug"])
@@ -228,38 +216,29 @@ def build_site():
 
     # 3. Generate Homepage with In-Situ Search
     unique_tags = sorted(list(tags_map.keys()))
-    home_content = home_template.render(unique_tags=unique_tags, posts=posts)
     with open(os.path.join(out_root, "index.html"), "w", encoding="utf-8") as f:
         f.write(
-            base_template.render(
-                title="Home",
-                content=home_content,
+            home_template.render(
+                title="Blog",
+                section="blog",
+                unique_tags=unique_tags,
+                posts=posts,
                 canonical_url=f"{PRODUCTION_URL}/{BLOG_DIR}/",
             )
         )
 
-    # 4. Generate Sub-collection Listings (Articles, TILs, Tags)
-    def write_listing(title, path, post_list):
-        content = listing_template.render(title=title, posts=post_list)
-        url_path = f"/{BLOG_DIR}/" + path.replace("index.html", "")
-        html = base_template.render(
-            title=title, content=content, canonical_url=f"{PRODUCTION_URL}{url_path}"
+    # 4. Generate collection listings
+    for section, title in [("articles", "Articles"), ("tils", "Today I Learned")]:
+        html = listing_template.render(
+            title=title,
+            section=section,
+            posts=[p for p in posts if p["collection"] == section],
+            canonical_url=f"{PRODUCTION_URL}/{BLOG_DIR}/{section}/",
         )
-        out_path = os.path.join(out_root, path)
+        out_path = os.path.join(out_root, section, "index.html")
         os.makedirs(os.path.dirname(out_path), exist_ok=True)
         with open(out_path, "w", encoding="utf-8") as f:
             f.write(html)
-
-    write_listing(
-        "Articles",
-        "articles/index.html",
-        [p for p in posts if p["collection"] == "articles"],
-    )
-    write_listing(
-        "Today I Learned",
-        "tils/index.html",
-        [p for p in posts if p["collection"] == "tils"],
-    )
 
     # 5. Generate RSS Feed
     rss_template = env.get_template("feed.xml")
@@ -271,7 +250,7 @@ def build_site():
     # 6. Generate Root Homepage (Under Construction)
     root_template = env.get_template("root_index.html")
     with open(os.path.join(DIST_DIR, "index.html"), "w", encoding="utf-8") as f:
-        f.write(root_template.render())
+        f.write(root_template.render(posts=posts[:3], canonical_url=f"{PRODUCTION_URL}/"))
 
     print(f"Success! {len(posts)} posts built in /{DIST_DIR}")
 

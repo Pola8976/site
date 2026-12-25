@@ -3,22 +3,53 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ title }} | Amit Divekar</title>
+    <title>{% if title %}{{ title | e }} | {% endif %}Amit Divekar</title>
+    <script>
+        try {
+            if (localStorage.getItem('theme') === 'dark') {
+                document.documentElement.dataset.theme = 'dark';
+            }
+        } catch {} // Storage can be disabled.
+    </script>
 
     <!-- SEO and Autodiscovery -->
     <link rel="canonical" href="{{ canonical_url }}">
+    <link rel="icon" href="{{ blog_path }}/static/mark.svg" type="image/svg+xml">
     <link rel="alternate" type="application/rss+xml" title="RSS Feed" href="/feed.xml">
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,72,500;1,72,500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
     <link rel="stylesheet" href="{{ blog_path }}/static/global.css">
+    <script defer src="{{ blog_path }}/static/theme.js"></script>
 </head>
 <body>
-    <nav>
-        <a href="{{ blog_path }}/">Home</a>
-        <a href="{{ blog_path }}/articles/">Articles</a>
-        <a href="{{ blog_path }}/tils/">TILs</a>
-    </nav>
+    <header class="site-header">
+        <a class="site-name" href="/">Amit Divekar</a>
+        <nav>
+            {% for key, path, label in [('blog', '/', 'Blog'), ('articles', '/articles/', 'Articles'), ('tils', '/tils/', 'TILs')] %}
+            <a href="{{ blog_path }}{{ path }}"{% if section == key %} aria-current="page"{% endif %}>{{ label }}</a>
+            {% endfor %}
+            <button id="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" hidden>
+                <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <g class="moon">
+                        <path d="M26 21A12 12 0 0 1 12 4a12 12 0 1 0 14 17Z"/>
+                        <path d="M22 4v8m-4-4h8m1 6v3m-1.5-1.5h3"/>
+                    </g>
+                    <g class="sun">
+                        <circle cx="16" cy="16" r="9"/>
+                        <path d="M16 2v2m0 24v2M2 16h2m24 0h2M6 6l1.5 1.5m17 17L26 26M6 26l1.5-1.5m17-17L26 6"/>
+                        <g class="shades" fill="currentColor">
+                            <path d="M10 14h5q0 4-2.5 4T10 14Zm7 0h5q0 4-2.5 4T17 14Zm-2 0h2"/>
+                            <path d="M14 20q2 2 4 0" fill="none" stroke-width="1.3"/>
+                        </g>
+                    </g>
+                </svg>
+            </button>
+        </nav>
+    </header>
     <main>
-        {{ content | safe }}
+        {% block content %}{% endblock %}
     </main>
 </body>
 </html>

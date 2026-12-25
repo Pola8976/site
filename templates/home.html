@@ -1,7 +1,10 @@
+{% extends "listing.html" %}
+
+{% block filters %}
 <div class="home-search-section">
     <div class="search-bar-wrapper">
-        <input type="text" id="searchInput" class="search-input-fancy" placeholder="Search articles, TILs, and snippets...">
-        <button id="filterToggle" class="filter-toggle-btn">
+        <input type="search" id="searchInput" class="search-input-fancy" aria-label="Search posts" placeholder="Search posts">
+        <button id="filterToggle" class="filter-toggle-btn" aria-controls="filterPanel" aria-expanded="false">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
             Filters
         </button>
@@ -19,7 +22,7 @@
             <div class="tag-filters" id="tagFilters">
                 {% for tag in unique_tags %}
                 <label class="tag-checkbox">
-                    <input type="checkbox" value="{{ tag }}"> {{ tag }}
+                    <input type="checkbox" value="{{ tag | e }}"> {{ tag | e }}
                 </label>
                 {% endfor %}
             </div>
@@ -27,20 +30,9 @@
     </div>
 </div>
 
-<ul class="post-list" id="searchResults">
-    {% for post in posts %}
-    <li class="post-item" data-type="{{ post.meta.get('page-type', '') }}" data-tags="{{ post.meta.tags | join(',') }}" data-search="{{ post.meta.get('title', post.slug) | lower }} {{ post.search_text | lower | e }}">
-        <time>{{ post.meta.original_date }}</time> 
-        <a href="{{ post.url_path }}">{{ post.meta.get('title', post.slug) }}</a> 
-        <div class="list-tags">
-            {% for tag in post.meta.tags %}
-            <span class="tag">#{{ tag }}</span>
-            {% endfor %}
-        </div>
-    </li>
-    {% endfor %}
-</ul>
+{% endblock %}
 
+{% block scripts %}
 <script>
     const searchInput = document.getElementById('searchInput');
     const filterToggle = document.getElementById('filterToggle');
@@ -50,7 +42,7 @@
     const postItems = document.querySelectorAll('.post-item');
 
     filterToggle.addEventListener('click', () => {
-        filterPanel.classList.toggle('hidden');
+        filterToggle.setAttribute('aria-expanded', !filterPanel.classList.toggle('hidden'));
     });
 
     function filterDOM() {
@@ -68,11 +60,7 @@
             const matchesType = selectedType === 'all' || type === selectedType;
             const matchesTags = selectedTags.length === 0 || selectedTags.every(t => tags.includes(t));
 
-            if (matchesText && matchesType && matchesTags) {
-                item.style.display = 'flex';
-            } else {
-                item.style.display = 'none';
-            }
+            item.hidden = !(matchesText && matchesType && matchesTags);
         });
 
         // 2. Serialize State to URL
@@ -142,9 +130,11 @@
         // If a filter was applied via URL, reveal the panel so the user has context
         if (openPanel) {
             filterPanel.classList.remove('hidden');
+            filterToggle.setAttribute('aria-expanded', 'true');
         }
 
         // Execute the filter immediately to apply the initial state
         filterDOM();
     });
 </script>
+{% endblock %}
