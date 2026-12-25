@@ -90,6 +90,9 @@ For both formats:
 | `templates/post.html` | Post title, date, revision, tags and body |
 | `templates/mountains.svg`, `static/global.css`, `static/theme.js` | Paper illustration, styles and theme behaviour |
 | `templates/feed.xml` | RSS feed for the latest 20 posts |
+| `templates/sitemap.xml` | Homepage, blog, collection listings and all posts |
+| `templates/robots.txt` | Crawler rules and the sitemap URL |
+| `templates/security.txt` | Security contact at `/.well-known/security.txt` |
 
 Paper starts in light mode. The moon button switches to the night illustration
 and dark palette. The browser remembers the choice when local storage is
@@ -103,6 +106,11 @@ need to fetch it.
 ## Publish
 
 Serve the **contents of `dist/`** at the domain root, with directory indexes
-enabled. The homepage and `/feed.xml` sit alongside `/blog/`, not inside it.
-`PRODUCTION_URL` in `build.py` supplies the origin for canonical and RSS links.
+enabled. The homepage, `/feed.xml`, `/sitemap.xml` and `/robots.txt` sit
+alongside `/blog/`, not inside it. Include the hidden `.well-known/` directory
+when deploying. Review the security contact and renew `Expires` in
+`templates/security.txt` before it lapses.
+
+`PRODUCTION_URL` in `build.py` supplies the origin for canonical links,
+the feed, the sitemap, `robots.txt` and `security.txt`.
 The build does not deploy anything.
