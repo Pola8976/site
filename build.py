@@ -1,5 +1,6 @@
 from datetime import datetime
 from email.utils import format_datetime
+from hashlib import sha256
 import os
 import re
 import json
@@ -175,6 +176,10 @@ def build_site():
     # Setup Jinja2 Environment
     env = Environment(loader=FileSystemLoader(TEMPLATES_DIR))
     env.globals["blog_path"] = f"/{BLOG_DIR}"
+    css_path = os.path.join(out_root, "static", "global.css")
+    if os.path.isfile(css_path):
+        with open(css_path, "rb") as css:
+            env.globals["css_version"] = sha256(css.read()).hexdigest()[:12]
     post_template = env.get_template("post.html")
     home_template = env.get_template("home.html")
     listing_template = env.get_template("listing.html")
