@@ -1,0 +1,215 @@
+<svg class="vista" viewBox="0 0 900 410" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+        <clipPath id="print">
+            <path d="M6 232Q4 167 97 110Q243 7 450 7T796 97Q891 147 894 218C911 340 694 395 467 398S4 354 6 232Z"/>
+        </clipPath>
+        <pattern id="cut" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(36)">
+            <path d="M0 0v5" stroke="var(--ridge)" stroke-width="3"/>
+        </pattern>
+        <pattern id="fine" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(-37)">
+            <path d="M0 0v4" stroke="var(--line)" stroke-width="1.6"/>
+        </pattern>
+        <pattern id="sky-lines" patternUnits="userSpaceOnUse" width="900" height="6">
+            <path d="M0 1h900" stroke="var(--hatch)" stroke-width=".9"/>
+        </pattern>
+        <clipPath id="sun"><circle cx="324" cy="99" r="63"/></clipPath>
+        <radialGradient id="flame">
+            <stop stop-color="#fff3b5" stop-opacity=".94"/>
+            <stop offset=".32" stop-color="#ffbb54" stop-opacity=".57"/>
+            <stop offset="1" stop-color="#ffac40" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="light">
+            <stop stop-color="#ffdb7b" stop-opacity=".72"/>
+            <stop offset="1" stop-color="#ffdb7b" stop-opacity="0"/>
+        </linearGradient>
+        <path id="spark" d="M0-8Q1-1 6 0Q1 1 0 8Q-1 1-6 0Q-1-1 0-8" fill="var(--paper)"/>
+        <path id="bird" d="M-13-5Q-3-4 0 1Q4-6 13-6" fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-width="2.2"/>
+        <path id="fir" d="M-2 1V-16L-19-13-10-24-18-21-9-37-16-33-7-51-13-47-5-63-9-60-3-78-6-75 0-100 7-74 4-77 11-57 6-61 14-44 8-47 18-29 10-34 20-16 11-20 16-13 2-16 2 1Z"/>
+        <g id="pine">
+            <use href="#fir" fill="var(--ink)"/>
+            <path d="M-1-82-3-76M-1-72-6-63M-1-61-9-51M-1-51-12-38M-1-42-13-28M-1-33-14-18M-4-27-6-21M2-52 6-48M3-39 8-32M2-28 12-20" stroke="var(--line)" stroke-width="1.2" fill="none"/>
+        </g>
+        <path id="grass" d="M-10 0-14-12-6-4-8-19-1-7 4-24 5-5 15-15 10-3 17-5 12 0Z"/>
+        <path id="peaks" d="M80 215 213 125 259 149 304 104 323 119 354 97 372 103 427 48 445 66 455 64 487 99 497 94 548 133 598 85 620 102 630 98 694 154 719 142 820 229 77 230Z"/>
+        <g id="lamp">
+            <circle cy="12" r="43" fill="url(#flame)" style="opacity:var(--glow)"/>
+            <g stroke="var(--ink)" stroke-linejoin="round" stroke-width="2">
+                <path d="M-4 7Q0-6 4 7" fill="none"/>
+                <path d="M-5 8H5L4 19H-4Z" fill="var(--lamp)"/>
+                <path d="M-6 8-3 5H3L6 8ZM-5 19H5V21H-5Z" fill="var(--ink)"/>
+            </g>
+            <path d="M0 12V16" stroke="#fff8db" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <g id="scout" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+            <g class="legs" stroke-width="7" fill="none">
+                <path d="M-3-23-8-11-12-4h6"/>
+                <path d="M2-23 10-14 9-4h6"/>
+            </g>
+            <g class="stride">
+                <rect x="-18" y="-49" width="13" height="26" rx="5" fill="var(--pine)"/>
+                <rect x="-20" y="-53" width="17" height="8" rx="4" fill="var(--paper)"/>
+                <path d="M-12-52V-46M-18-37H-9" fill="none"/>
+                <path d="M-11-22-8-45Q-3-54 8-47L12-22Q4-19-11-22Z" fill="currentColor"/>
+                <path d="M-6-43-5-29M-9-25H9" stroke="var(--ink)" stroke-width="1.7"/>
+                <path d="M0-48Q-7-58 0-65L12-63 13-57 16-54 13-53Q13-47 7-47Z" fill="var(--paper)"/>
+                <path d="M-1-49-7-57 0-63 5-59 3-53 7-51H12Q8-42-1-49Z" fill="var(--ink)"/>
+                <circle cx="10" cy="-57" r="1.35" fill="var(--ink)" stroke="none"/>
+                <path d="M-6-61Q-4-76 8-70Q12-69 13-62Z" fill="currentColor"/>
+                <path d="M-8-63 14-65 15-60-7-58Z" fill="currentColor"/>
+                <path d="M-6-47 9-45" stroke="var(--paper)" stroke-width="3"/>
+                <path d="M2-42 11-33 21-37" stroke-width="9" fill="none"/>
+                <path d="M2-42 11-33 19-36" stroke-width="5" stroke="currentColor" fill="none"/>
+                <use x="23" y="-36" href="#lamp" stroke="none"/>
+            </g>
+        </g>
+    </defs>
+    <g clip-path="url(#print)">
+        <path fill="var(--sky)" d="M0 0H900V410H0Z"/>
+        <g class="day">
+            <path fill="url(#sky-lines)" opacity=".58" d="M0 0H900V215H0Z"/>
+            <circle cx="324" cy="99" r="63" fill="var(--sun)"/>
+            <g clip-path="url(#sun)" stroke="var(--sky)">
+                {% for i in range(13) %}
+                <path d="M255 {{ 84 + 6*i }}h140" stroke-width="{{ 0.45+i*0.34 }}"/>
+                {% endfor %}
+            </g>
+            <path fill="var(--bg)" d="M119 91H273L250 88Q242 78 231 81 213 60 195 79 184 74 174 86ZM540 71H782L733 66Q722 55 706 60 684 35 659 53 639 45 627 61L600 63ZM668 112H822L764 108Q755 98 746 103 732 87 711 104L686 106Z"/>
+            <path d="M154 97H267M586 76H754M703 117H820" stroke="var(--bg)" stroke-width="3"/>
+            <use href="#bird" transform="translate(504 51) scale(.9) rotate(-12)"/>
+            <use href="#bird" transform="translate(532 39) scale(.67) rotate(10)"/>
+            <use href="#bird" transform="translate(547 60) scale(.5) rotate(-14)"/>
+        </g>
+        <g class="night">
+            <path d="M342 35A54 54 0 1 0 375 108 51 51 0 0 1 342 35Z" fill="var(--paper)"/>
+            <path d="M475 48 518 32 554 65 604 43 648 61" fill="none" stroke="var(--line)" opacity=".45"/>
+            {% for x,y,s in [(199,85,0.6),(246,52,0.8),(383,36,0.55),(475,48,0.5),(518,32,0.95),(554,65,0.65),(604,43,0.85),(648,61,0.6),(711,96,1),(185,124,0.6),(773,133,0.5)] %}
+            <use href="#spark" transform="translate({{x}} {{y}}) scale({{s}})"/>
+            {% endfor %}
+            {% for i in range(57) %}
+            <circle cx="{{ 71+(137*i)%760 }}" cy="{{ 15+(i*51)%125 }}" r="{{ 0.8+(i%3)*0.35 }}" fill="var(--paper)"/>
+            {% endfor %}
+        </g>
+        <use href="#peaks" fill="var(--sky)"/>
+        <use href="#peaks" fill="url(#cut)" stroke="var(--ridge)" stroke-width="2"/>
+        <path d="M427 48 445 66 455 64 487 99 497 94 548 133 574 158 498 192 449 100 441 106ZM598 85 620 102 630 98 694 154 712 182 647 185 615 136 612 143ZM304 104 368 167 340 204Z" fill="var(--ridge)"/>
+        <path d="M366 110 427 48 445 66 455 64 487 99 453 79 449 90 428 64 418 86 413 80 390 112 396 93ZM546 136 598 85 620 102 630 98 669 134 628 109 623 118 601 98 592 124 588 110 571 130 576 119Z" fill="var(--bg)"/>
+        <path fill="url(#fine)" d="M426 72 431 104 443 101 494 193 474 187 445 148 433 156 418 127ZM599 104 610 152 620 146 643 180 597 158Z"/>
+        <path fill="var(--far)" d="M0 165Q164 119 286 167T465 210Q559 185 671 150T900 110V247H0Z"/>
+        <g fill="var(--far)">
+            {% for i in range(41) %}
+            <use href="#fir" transform="translate({{450+i*10}} {{221-i*2.6}}) scale({{0.17+(i*13%7)/50}})"/>
+            {% endfor %}
+        </g>
+        <path fill="var(--ridge)" d="M0 115Q95 89 199 153T404 223L270 267H0Z"/>
+        <g fill="none" stroke="var(--line)" stroke-width="1.35">
+            {% for i in range(22) %}
+            <path d="M0 {{119+5*i}}C160 {{69+7*i}} 170 {{206+3*i}} 395 {{226+1.5*i}}"/>
+            {% endfor %}
+        </g>
+        <path d="M0 223H900V325H0Z" fill="var(--water)"/>
+        <g stroke="var(--hatch)" stroke-width="1.6">
+            {% for i in range(22) %}
+            <path d="M{{130+i*5}} {{226+4*i}}H{{293+(i*17)%32}}m{{26+(i*7)%23}} 0H795"/>
+            {% endfor %}
+        </g>
+        <path d="M900 158Q790 143 698 181T485 227Q698 233 677 243T542 260Q578 263 726 267L900 307Z" fill="var(--pine)"/>
+        <path d="M0 203Q78 193 226 233T341 263Q190 258 228 274L318 292H0Z" fill="var(--pine)"/>
+        <g fill="var(--pine)">
+            {% for i in range(24) %}
+            <use href="#fir" transform="translate({{502+i*16}} {{227-i*2.15}}) scale({{0.17+(i*7%11)/27}})"/>
+            {% endfor %}
+        </g>
+        <g transform="translate(692 192)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round">
+            <path d="M-7-23v-11h6v12" fill="var(--pine)"/>
+            <path d="M-30 4V-12L-17-25H12L23-12V4Z" fill="var(--line)"/>
+            <path d="M-34-11-21-27H11L-2-11Z" fill="var(--pine)"/>
+            <path d="M-2-11 11-27 26-11M-1-10V4M-30-6H-1M-30 0H-1" fill="none"/>
+            <path d="M7-8H16V1H7Z" fill="var(--lamp)"/>
+            <circle class="night" cx="12" cy="-5" r="25" stroke="none" fill="url(#flame)"/>
+            <path d="M-4-37q-10-6 0-12t-10-14" stroke="var(--line)" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </g>
+        <path d="M-4 178Q91 166 184 257L296 292Q388 281 462 296 671 297 736 250T910 166V410H0Z" fill="var(--pine)"/>
+        <path d="M0 198Q102 202 170 264L293 301Q515 282 599 298L769 244 919 196V353H0Z" fill="url(#fine)" opacity=".45"/>
+        {% for x,y,s in [(25,276,1.8),(67,291,2.2),(100,296,1.58),(128,301,1.9),(160,296,1.24),(184,307,1),(280,302,0.43),(300,312,0.59),(405,304,0.42),(422,310,0.28),(728,286,0.67),(749,279,1.36),(789,288,1.86),(837,308,2.34),(869,285,1.7)] %}
+        <use href="#pine" transform="translate({{x}} {{y}}) scale({{s}})"/>
+        {% endfor %}
+        <path d="M-10 270Q183 327 388 307T655 301Q748 283 921 239V404H-10Z" fill="var(--path)"/>
+        <g fill="none" stroke="var(--pine)" stroke-linecap="round">
+            {% for i in range(88) %}
+            <path d="M{{85+(i*113)%737}} {{312+(i*73)%51}}l{{4+(i*7)%20}} -1" opacity="{{0.2+(i%4)*0.09}}" stroke-width="{{0.7+i%3*0.5}}"/>
+            {% endfor %}
+            <path d="M134 328q72-8 151 0m109-8q96-9 210-5m38 13 110-11m-456 37q156-9 205-4" stroke-width="1.8"/>
+        </g>
+        <path d="M0 257Q142 300 186 347 317 342 431 365T691 339Q812 330 900 251V413H0Z" fill="var(--ink)"/>
+        <g fill="var(--ink)">
+            {% for x,y,s in [(85,331,2.8),(127,339,2.2),(154,342,1.1),(187,351,1.4),(237,349,0.77),(273,353,0.88),(322,357,0.55),(421,370,0.8),(615,363,0.74),(702,344,0.9),(740,338,1.9),(784,316,2.5),(822,310,2)] %}
+            <use href="#grass" transform="translate({{x}} {{y}}) scale({{s}})"/>
+            {% endfor %}
+        </g>
+        <g fill="none" stroke="var(--line)" stroke-width="1.15" opacity=".83">
+            {% for i in range(9) %}
+            <path d="M88 {{339+5*i}}Q240 {{329+5*i}} 415 {{367+5*i}}T829 {{314+5*i}}"/>
+            {% endfor %}
+        </g>
+    </g>
+    <g transform="translate(350 338)">
+        <ellipse rx="28" ry="3.3" fill="var(--ink)" opacity=".6"/>
+        <g stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M-9-30-12-6-17-3H-6L1-22 6-3H19L12-8 11-32Z" fill="var(--pine)"/>
+            <path d="M-15-13H-7M5-13H14" stroke="var(--paper)" stroke-width="2"/>
+            <rect x="-27" y="-58" width="18" height="31" rx="5" fill="var(--pine)"/>
+            <rect x="-28" y="-63" width="19" height="9" rx="4" fill="var(--paper)"/>
+            <path d="M-14-29-12-56Q1-64 12-55L16-29Q1-24-14-29Z" fill="var(--coat)"/>
+            <path d="M1-54 3-29M-15-33H15M-10-51-20-38-11-34" fill="none"/>
+            <g id="look">
+                <path d="M-13-73Q-16-59-3-56H6Q16-57 14-76Z" fill="var(--paper)"/>
+                <path d="M-13-76-11-88Q0-92 11-87L14-76Z" fill="var(--ridge)"/>
+                <path d="M-12-79H13" stroke="var(--red)" stroke-width="4"/>
+                <path d="M-21-74Q-3-78 22-74Q16-70-21-74Z" fill="var(--ink)"/>
+                <g id="eyes" fill="var(--ink)" stroke="none">
+                    <ellipse cx="-3" cy="-67" rx="1.8" ry="2.6"/>
+                    <ellipse cx="6" cy="-67" rx="1.8" ry="2.6"/>
+                    <path d="M-6-70l5-2M5-71h4M0-60q2-2 5 0" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+                </g>
+                <path d="M-13-70-9-66-8-60Q4-54 14-62 11-51-1-52-17-55-13-70Z" fill="var(--ink)"/>
+            </g>
+            <path d="M-11-54Q-2-50 10-54" stroke="var(--paper)" stroke-width="4"/>
+            <path d="M12-50 23-40 33-46" stroke-width="12" fill="none"/>
+            <path d="M12-50 23-40 33-46" stroke-width="6" stroke="var(--coat)" fill="none"/>
+            <g class="day" transform="translate(33 -45) rotate(-9)">
+                <path d="M-14-22-1-18 9-22 22-17 18 3 7 0-3 4-17-2Z" fill="var(--paper)" stroke-width="2.5"/>
+                <path d="M-11-13Q-9-7-3-12T10-10" stroke="var(--red)" stroke-width="2" stroke-dasharray="2 3" fill="none"/>
+                <path d="M10-14l6 6m0-6-6 6" stroke="var(--red)" stroke-width="2"/>
+            </g>
+            <g class="night" id="torch" transform="translate(32 -46)">
+                <path d="M11-4 165-45V45L11 4Z" stroke="none" fill="url(#light)"/>
+                <path d="M-6-4H5L12-8V8L5 4H-6Z" fill="var(--line)"/>
+                <path d="M12-6V6" stroke="var(--paper)"/>
+            </g>
+        </g>
+    </g>
+    <g id="party" transform="translate(550 333)">
+        {% for x,c in [(-43,'var(--red)'),(43,'var(--paper)')] %}
+        <g transform="translate({{x}} 0)" color="{{c}}">
+            <ellipse rx="21" ry="2.6" fill="var(--ink)" opacity=".52"/>
+            <g class="walker"><use href="#scout"/></g>
+        </g>
+        {% endfor %}
+        <g transform="translate(110 1)">
+            <ellipse rx="24" ry="2.5" fill="var(--ink)" opacity=".5"/>
+            <g id="dog" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+                <path id="tail" d="M-14-21Q-31-32-28-39Q-35-25-18-16Z"/>
+                <path d="M-15-14-21-3H-16L-9-12 7-11 10-3H16L13-15" fill="var(--ink)"/>
+                <path d="M-19-18Q-18-25-10-23L5-22 15-33 20-18 13-9 12-2H7L5-12H-9L-8-3H-14Z"/>
+                <path d="M-17-20Q-14-15-10-17T-4-22L-14-23Z" fill="var(--ink)"/>
+                <path d="M8-24l10 6" stroke="var(--coat)" stroke-width="4"/>
+                <path d="M13-28Q12-40 22-37L27-32H35Q35-22 25-23L17-24Z"/>
+                <path d="M17-36Q4-34 7-24 14-20 17-36Z" fill="var(--ink)"/>
+                <circle cx="24" cy="-32" r="1.4" stroke="none" fill="var(--ink)"/>
+                <path d="M33-32h2v2" fill="none"/>
+                <path d="M18-11 41-41M35-33l-2-10M38-37l8-2" fill="none" stroke-width="4"/>
+                <path d="M18-11 41-41M35-33l-2-10M38-37l8-2" stroke="#d9924e" fill="none" stroke-width="1.7"/>
+            </g>
+        </g>
+    </g>
+</svg>

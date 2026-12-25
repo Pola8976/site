@@ -176,15 +176,22 @@ def build_site():
     # Setup Jinja2 Environment
     env = Environment(loader=FileSystemLoader(TEMPLATES_DIR))
     env.globals["blog_path"] = f"/{BLOG_DIR}"
-    css_path = os.path.join(out_root, "static", "global.css")
-    if os.path.isfile(css_path):
-        with open(css_path, "rb") as css:
-            env.globals["css_version"] = sha256(css.read()).hexdigest()[:12]
+    asset_query = {}
+    for name in ("global.css", "trail.css", "trail.js"):
+        path = os.path.join(out_root, "static", name)
+        if os.path.isfile(path):
+            with open(path, "rb") as asset:
+                asset_query[name] = "?v=" + sha256(asset.read()).hexdigest()[:12]
+    env.globals["asset_query"] = asset_query
     post_template = env.get_template("post.html")
     home_template = env.get_template("home.html")
     listing_template = env.get_template("listing.html")
 
     print("Generating pages...")
+
+    not_found = env.get_template("404.html")
+    with open(os.path.join(DIST_DIR, "404.html"), "w", encoding="utf-8") as f:
+        f.write(not_found.render(title="404 · Off the map"))
 
     # 1. Generate Individual Posts
     for post in posts:
@@ -233,12 +240,15 @@ def build_site():
         )
 
     # 4. Generate collection listings
+    sitemap_paths = ["/", f"/{BLOG_DIR}/"]
     for section, title in [("articles", "Articles"), ("tils", "Today I Learned")]:
+        section_path = f"/{BLOG_DIR}/{section}/"
+        sitemap_paths.append(section_path)
         html = listing_template.render(
             title=title,
             section=section,
             posts=[p for p in posts if p["collection"] == section],
-            canonical_url=f"{PRODUCTION_URL}/{BLOG_DIR}/{section}/",
+            canonical_url=f"{PRODUCTION_URL}{section_path}",
         )
         out_path = os.path.join(out_root, section, "index.html")
         os.makedirs(os.path.dirname(out_path), exist_ok=True)
@@ -256,6 +266,21 @@ def build_site():
     root_template = env.get_template("root_index.html")
     with open(os.path.join(DIST_DIR, "index.html"), "w", encoding="utf-8") as f:
         f.write(root_template.render(posts=posts[:3], canonical_url=f"{PRODUCTION_URL}/"))
+
+    sitemap_paths.extend(post["url_path"] for post in posts)
+    sitemap = env.get_template("sitemap.xml")
+    with open(os.path.join(DIST_DIR, "sitemap.xml"), "w", encoding="utf-8") as f:
+        f.write(sitemap.render(base_url=PRODUCTION_URL, paths=sitemap_paths) + "\n")
+
+    robots = env.get_template("robots.txt")
+    with open(os.path.join(DIST_DIR, "robots.txt"), "w", encoding="utf-8") as f:
+        f.write(robots.render(base_url=PRODUCTION_URL) + "\n")
+
+    well_known = os.path.join(DIST_DIR, ".well-known")
+    os.makedirs(well_known, exist_ok=True)
+    security = env.get_template("security.txt")
+    with open(os.path.join(well_known, "security.txt"), "w", encoding="utf-8") as f:
+        f.write(security.render(base_url=PRODUCTION_URL) + "\n")
 
     print(f"Success! {len(posts)} posts built in /{DIST_DIR}")
 
