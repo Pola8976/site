@@ -547,11 +547,11 @@ pre code {
     .post-list li:not([hidden]) { grid-template-columns: 1fr; gap: 0.25rem; }
     .list-tags { grid-column: 1; }
     .landing h1 { font-size: 10.6vw; }
+    .site-footer { flex-direction: column-reverse; }
 }
 
 @media (max-width: 610px) {
     .site-header { padding: 0.75rem 0; font-size: 0.93rem; }
-    .site-footer { flex-direction: column-reverse; }
     .site-name { font-size: 1.08rem; gap: 0.35rem; }
     .site-header nav { gap: 0.9rem; }
     [data-theme="dark"] .site-header nav a { font-size: 0.78rem; letter-spacing: 0.04em; }
@@ -565,6 +565,14 @@ pre code {
     .post-list li:not([hidden]) { padding: 1.1rem 0; }
     .post-header { margin-top: 2rem; }
     #post-canvas { font-size: 1.08rem; }
+}
+
+@media (max-width: 480px) {
+    .site-footer nav {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        justify-items: center;
+    }
 }
 
 @media (max-width: 380px) {
