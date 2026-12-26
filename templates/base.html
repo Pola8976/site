@@ -28,9 +28,7 @@
     <header class="site-header">
         <a class="site-name" href="/">Amit Divekar</a>
         <nav>
-            {% for key, path, label in [('blog', '/', 'Blog'), ('articles', '/articles/', 'Articles'), ('tils', '/tils/', 'TILs')] %}
-            <a href="{{ blog_path }}{{ path }}"{% if section == key %} aria-current="page"{% endif %}>{{ label }}</a>
-            {% endfor %}
+            <a href="{{ blog_path }}/"{% if section == 'blog' %} aria-current="page"{% endif %}>Blog</a>
             <button id="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" hidden>
                 <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                     <g class="moon">

@@ -17,6 +17,7 @@ BLOG_DIR = "blog"
 STATIC_DIR = "static"
 TEMPLATES_DIR = "templates"
 PRODUCTION_URL = "https://amitdivekar.com"
+SLUG = r"[a-z0-9]+(?:-[a-z0-9]+)*"
 
 
 class PostMetaParser(HTMLParser):
@@ -124,8 +125,10 @@ def parse_file(filepath):
     collection_name = "articles" if page_type == "blog-article" else "tils"
 
     filename = os.path.basename(filepath)
-    name_without_ext = os.path.splitext(filename)[0]
-    slug = re.sub(r"^\d+-", "", name_without_ext)
+    match = re.fullmatch(rf"0*([1-9][0-9]*)-({SLUG})", os.path.splitext(filename)[0])
+    if not match:
+        raise ValueError(f"{filename}: expected a positive number and slug, e.g. 00004-my-post.md")
+    post_id, slug = int(match[1]), match[2]
 
     if not body_content.startswith('<article id="post-canvas">'):
         body_content = f'<article id="post-canvas">\n{body_content}\n</article>'
@@ -141,17 +144,65 @@ def parse_file(filepath):
 
     return {
         "meta": meta,
+        "id": post_id,
+        "permalink": f"/x/{post_id}",
         "slug": slug,
         "collection": collection_name,
         "date_label": date_label,
-        "url_path": f"/{BLOG_DIR}/{collection_name}/{slug}/",
+        "url_path": f"/{BLOG_DIR}/{slug}/",
         "body_content": body_content,
         "search_text": re.sub(r"<[^>]+>", " ", body_content).replace("\n", " "),
         "rfc_date": rfc_date,
     }
 
 
+def build_redirects(posts):
+    claimed = {f"/{BLOG_DIR}/{name}/" for name in ("articles", "tils", "static")}
+    redirects = {}
+
+    def claim(path):
+        if path in claimed:
+            raise ValueError(f"Duplicate or reserved blog path: {path}")
+        claimed.add(path)
+
+    for post in posts:
+        target = post["url_path"]
+        claim(target)
+        short = post["permalink"]
+        if short in redirects:
+            raise ValueError(f"Duplicate post ID {post['id']}: {redirects[short][0]} and {target}")
+        redirects[short] = (target, 302)
+
+        meta = post["meta"]
+        aliases = meta.get("aliases", [])
+        if isinstance(aliases, str):
+            aliases = [alias.strip() for alias in aliases.split(",")]
+        if not isinstance(aliases, list):
+            raise ValueError(f"Expected a list of aliases for {target}")
+        if "original-path" in meta:
+            aliases = [meta["original-path"], *aliases]
+
+        for path in aliases:
+            if not isinstance(path, str) or not re.fullmatch(
+                rf"/{BLOG_DIR}/(?:(?:articles|tils)/)?{SLUG}/", path
+            ):
+                raise ValueError(f"Invalid blog path for {target}: {path!r}")
+            claim(path)
+            redirects[path.rstrip("/")] = (target, 301)
+    return redirects
+
+
 def build_site():
+    print("Parsing content...")
+    posts = []
+    if os.path.exists(CONTENT_DIR):
+        for filename in sorted(os.listdir(CONTENT_DIR)):
+            if filename.endswith((".html", ".md")):
+                posts.append(parse_file(os.path.join(CONTENT_DIR, filename)))
+
+    redirects = build_redirects(posts)
+    posts.sort(key=lambda x: x["meta"]["original_date"], reverse=True)
+
     print("Cleaning dist/...")
     if os.path.exists(DIST_DIR):
         shutil.rmtree(DIST_DIR)
@@ -163,15 +214,6 @@ def build_site():
 
     if os.path.exists(STATIC_DIR):
         shutil.copytree(STATIC_DIR, os.path.join(out_root, "static"))
-
-    print("Parsing content...")
-    posts = []
-    if os.path.exists(CONTENT_DIR):
-        for filename in os.listdir(CONTENT_DIR):
-            if filename.endswith(".html") or filename.endswith(".md"):
-                posts.append(parse_file(os.path.join(CONTENT_DIR, filename)))
-
-    posts.sort(key=lambda x: x["meta"]["original_date"], reverse=True)
 
     # Setup Jinja2 Environment
     env = Environment(loader=FileSystemLoader(TEMPLATES_DIR))
@@ -193,6 +235,16 @@ def build_site():
     with open(os.path.join(DIST_DIR, "404.html"), "w", encoding="utf-8") as f:
         f.write(not_found.render(title="404 · Off the map"))
 
+    # Cloudflare Pages handles HTTP redirects; plain static servers use the HTML fallback.
+    redirect_template = env.get_template("redirect.html")
+    with open(os.path.join(DIST_DIR, "_redirects"), "w", encoding="utf-8") as rules:
+        for source, (target, status) in redirects.items():
+            rules.write(f"{source} {target} {status}\n{source}/ {target} {status}\n")
+            out_dir = os.path.join(DIST_DIR, source.lstrip("/"))
+            os.makedirs(out_dir, exist_ok=True)
+            with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
+                f.write(redirect_template.render(target=target, base_url=PRODUCTION_URL))
+
     # 1. Generate Individual Posts
     for post in posts:
         html_out = post_template.render(
@@ -200,8 +252,9 @@ def build_site():
             section=post["collection"],
             title=post["meta"].get("title", "Untitled"),
             canonical_url=f"{PRODUCTION_URL}{post['url_path']}",
+            permalink_url=f"{PRODUCTION_URL}{post['permalink']}",
         )
-        out_dir = os.path.join(out_root, post["collection"], post["slug"])
+        out_dir = os.path.join(out_root, post["slug"])
         os.makedirs(out_dir, exist_ok=True)
         with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
             f.write(html_out)

@@ -250,8 +250,20 @@ a:hover { text-decoration-thickness: 2px; }
     overflow-wrap: anywhere;
 }
 .metadata { color: var(--muted); margin-inline: 0.5rem; }
-.tags a { text-decoration: none; }
-.tags a:hover { text-decoration: underline; }
+.permalink { position: relative; white-space: nowrap; }
+.permalink [role="status"]:not(:empty) {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0.1rem 0.5rem;
+    border-radius: var(--radius);
+    background: var(--heading);
+    color: var(--bg);
+    pointer-events: none;
+}
+.permalink a, .tags a { text-decoration: none; }
+.permalink a:hover, .tags a:hover { text-decoration: underline; }
 .post-header::after {
     content: "";
     display: block;

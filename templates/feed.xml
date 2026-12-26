@@ -10,7 +10,7 @@
     <item>
       <title>{{ post.meta.get('title', post.slug) }}</title>
       <link>{{ base_url }}{{ post.url_path }}</link>
-      <guid isPermaLink="true">{{ base_url }}{{ post.url_path }}</guid>
+      <guid isPermaLink="true">{{ base_url }}{{ post.meta.get('original-path', post.permalink) | e }}</guid>
       <pubDate>{{ post.rfc_date }}</pubDate>
       <description><![CDATA[{{ post.search_text[:400] }}...]]></description>
     </item>

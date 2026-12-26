@@ -29,9 +29,16 @@ server uses its own error page.
 ## Write a post
 
 Add an `.html` or `.md` file directly under `content/`. Every such file is
-published. The builder strips the numeric prefix from the filename to make
-the URL. For example, `00003-example.md` with `page-type: blog-til` becomes
-`/blog/tils/example/`. Keep the part after the prefix unique within a collection.
+published. For example, `00004-my-post.md` gives you two addresses:
+
+- `/x/4` is the permanent link. Use it for cross-references. Clicking the
+  number beside the post date copies the full public URL.
+- `/blog/my-post/` is the readable URL used in listings, search and the sitemap.
+
+Take the next positive number across all posts. Pad it with zeroes for sorting,
+but never change or reuse it. The rest of the filename must be unique across
+collections and use lowercase letters, digits and hyphens. `articles`, `tils`
+and `static` are reserved.
 
 ### Markdown
 
@@ -70,14 +77,27 @@ inside the JSON.
 
 For both formats:
 
-- Use `blog-article` for `/blog/articles/` or `blog-til` for `/blog/tils/`
-  (Today I Learned).
+- `blog-article` and `blog-til` select the Articles and Today I Learned
+  listings. Changing a post's collection does not change either address.
 - The template renders the title. Start the body with prose and use `##` or
   `<h2>` for sections. A colon followed by a space separates the title and
   subtitle on the post page.
 - Append revisions in chronological order. The first date determines the
   publication date and sort order. The last `number` is the displayed revision.
 - Put assets in `static/` and reference them as `/blog/static/filename`.
+
+### Renaming a post
+
+Keep the number and add the old readable path to `aliases` so bookmarks keep
+working. Use `aliases: [/blog/my-post/]` in Markdown or
+`<meta name="aliases" content="/blog/my-post/">` in HTML. Keep all previous
+paths, separated by commas. Leave `original-path` intact on migrated posts:
+it preserves the original RSS identifier and redirects the old link. New
+posts use their permanent link as the RSS identifier.
+
+The build generates `_redirects` for Cloudflare Pages (302 for short links
+whose destination can change, 301 for old paths). Plain static servers use
+HTML redirects instead.
 
 ## Layout and behaviour
 
