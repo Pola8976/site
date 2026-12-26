@@ -1,6 +1,7 @@
 ---
 title: "Versioning CSS with Content Hashes"
 page-type: blog-article
+original-path: /blog/articles/new-footer-old-css/
 tags: [css, http, caching, cloudflare]
 revisions:
   - date: "2026-12-25"

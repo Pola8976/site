@@ -8,6 +8,11 @@
     <div class="metadata">
         <time datetime="{{ post.meta.original_date }}">{{ post.date_label }}</time>
         <span>Rev. {{ post.meta.revision | e }}</span>
+        <span class="permalink">
+            <a href="{{ post.permalink }}" rel="bookmark" title="Permanent link"
+               data-url="{{ permalink_url | e }}">&#8470; {{ '%03d' | format(post.id) }} <span aria-hidden="true">&#8599;</span></a>
+            <span role="status"></span>
+        </span>
     </div>
     <div class="tags">
         {% for tag in post.meta.tags %}
@@ -17,4 +22,25 @@
 </header>
 {{ post.body_content | safe }}
 <a class="forward end" href="{{ blog_path }}/">Back to the blog</a>
+<script>
+    const permalink = document.querySelector('.permalink a');
+    const feedback = document.querySelector('.permalink [role="status"]');
+    let clearFeedback;
+
+    permalink.title = 'Copy permalink';
+    permalink.setAttribute('aria-label', 'Copy permalink for post {{ post.id }}');
+    permalink.addEventListener('click', async event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        event.preventDefault();
+        const url = permalink.dataset.url;
+        try {
+            await navigator.clipboard.writeText(url);
+            feedback.textContent = 'Copied!';
+            clearTimeout(clearFeedback);
+            clearFeedback = setTimeout(() => { feedback.textContent = ''; }, 1800);
+        } catch {
+            window.prompt('Copy permalink:', url);
+        }
+    });
+</script>
 {% endblock %}

@@ -25,6 +25,9 @@
   seven-day publication delay.
 - Follow the HTML and Markdown examples in `README.md`. Everything directly in
   `content/` ending in `.html` or `.md` is published. Keep experiments elsewhere.
+- Post numbers and slugs are unique across collections. Never change or reuse
+  a published number (`/x/4` for `00004-my-post.md`). When renaming a slug,
+  keep old paths in `aliases` and leave any `original-path` intact.
 - Preserve published URLs and the first revision date. Do not duplicate the
   title in the body. Escape metadata in templates, especially in HTML attributes;
   only the authored post body is meant to render as HTML.

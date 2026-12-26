@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Redirecting</title>
+    <link rel="canonical" href="{{ base_url }}{{ target | e }}">
+    <meta http-equiv="refresh" content="0; url={{ target | e }}">
+</head>
+<body>
+    <a href="{{ target | e }}">Continue to the post</a>
+</body>
+</html>
